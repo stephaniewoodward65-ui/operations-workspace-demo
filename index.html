@@ -1,0 +1,1389 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="data:,">
+<title>Operations Workspace Demo — Crewline (fictional)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#17242e; --muted:#5d6f7c; --faint:#8496a3;
+  --bg:#eef2f4; --card:#ffffff; --line:#dce5ea; --line2:#e8eff2;
+  --side:#0c2637; --side2:#0a1f2e; --side-ink:#c7d7e0; --side-dim:#7e9aab;
+  --teal:#0e7c86; --teal-d:#0a5f67; --teal-soft:#e2f2f3;
+  --amber:#b97a0f; --amber-soft:#fbf0da; --red:#bc3a34; --red-soft:#fbe9e7;
+  --green:#2c7a4b; --green-soft:#e4f2e9; --blue:#2f62a8; --blue-soft:#e6eef8;
+  --violet:#6a4fa3; --violet-soft:#efeaf8;
+  --radius:14px;
+  --shadow:0 1px 2px rgba(16,42,58,.05),0 8px 24px -18px rgba(16,42,58,.35);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:"IBM Plex Sans",system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--ink);font-size:15px;line-height:1.45;-webkit-font-smoothing:antialiased;padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+button{font:inherit;cursor:pointer}
+a{color:var(--teal-d)}
+:focus-visible{outline:2px solid var(--teal);outline-offset:2px;border-radius:6px}
+.mono{font-family:"IBM Plex Mono",ui-monospace,monospace}
+.ic{width:17px;height:17px;flex:none;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+
+/* ---------- layout ---------- */
+.app{display:flex;min-height:100vh}
+.sidebar{width:276px;flex:none;background:linear-gradient(180deg,var(--side),var(--side2));color:var(--side-ink);position:fixed;inset:0 auto 0 0;overflow-y:auto;overscroll-behavior:contain;z-index:60;transition:transform .25s ease;scrollbar-width:thin;scrollbar-color:#2c4a5e transparent}
+.mainwrap{flex:1;min-width:0;margin-left:276px;display:flex;flex-direction:column}
+.topbar{position:sticky;top:0;z-index:40;background:rgba(255,255,255,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:12px;padding:10px 22px;min-height:56px}
+.topbar .crumb{font-weight:600;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.topbar .crumb span{color:var(--faint);font-weight:500}
+.topbar .spacer{flex:1}
+.menu-btn{display:none;width:38px;height:38px;border:1px solid var(--line);background:#fff;border-radius:9px;align-items:center;justify-content:center;color:var(--ink)}
+.demo-pill{display:inline-flex;align-items:center;gap:6px;background:var(--amber-soft);color:#7c5410;border:1px solid #ecd9ac;font-size:12px;font-weight:600;padding:5px 10px;border-radius:999px;white-space:nowrap}
+.demo-pill i{width:7px;height:7px;border-radius:50%;background:var(--amber);flex:none}
+.date-chip{color:var(--muted);font-size:13px;white-space:nowrap}
+main{padding:24px 26px 56px;max-width:1240px;width:100%;margin:0 auto}
+.scrim{display:none;position:fixed;inset:0;background:rgba(8,24,36,.5);z-index:55}
+
+/* ---------- sidebar ---------- */
+.brand{padding:20px 18px 14px;border-bottom:1px solid rgba(255,255,255,.08)}
+.brand-row{display:flex;align-items:center;gap:10px}
+.brand-mark{width:34px;height:34px;border-radius:9px;background:var(--teal);display:flex;align-items:center;justify-content:center;color:#fff;flex:none}
+.brand-mark .ic{width:19px;height:19px}
+.brand-name{color:#fff;font-weight:700;font-size:19px;letter-spacing:.1px;line-height:1.1}
+.brand-sub{font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--side-dim);margin-top:3px}
+.brand-note{margin-top:12px;font-size:12px;line-height:1.45;color:#9fb8c6;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.09);border-radius:9px;padding:8px 10px}
+.brand-note b{color:#e8d9ae;font-weight:600}
+.nav{padding:12px 10px 8px}
+.nav-label{font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--side-dim);padding:16px 10px 6px;font-weight:600}
+.nav-label:first-child{padding-top:4px}
+.nav-item{display:flex;align-items:center;gap:9px;width:100%;text-align:left;background:none;border:0;color:var(--side-ink);padding:0 10px;min-height:37px;border-radius:8px;font-size:14px;position:relative}
+.nav-item:hover{background:rgba(255,255,255,.07);color:#fff}
+.nav-item.active{background:rgba(20,150,160,.28);color:#fff;font-weight:600}
+.nav-item.active::before{content:"";position:absolute;left:-10px;top:7px;bottom:7px;width:3px;border-radius:3px;background:#2fb3be}
+.nav-item .cnt{margin-left:auto;font-family:"IBM Plex Mono",monospace;font-size:11px;background:rgba(255,255,255,.12);color:#d7e6ee;border-radius:999px;padding:1px 7px}
+.nav-item .cnt.alert{background:#a63a34;color:#fff}
+.nav-row{display:flex;align-items:stretch}
+.nav-row .nav-item{flex:1;min-width:0}
+.chev{width:36px;flex:none;background:none;border:0;color:var(--side-dim);border-radius:8px;display:flex;align-items:center;justify-content:center;min-height:37px}
+.chev:hover{background:rgba(255,255,255,.07);color:#fff}
+.chev .ic{width:14px;height:14px;transition:transform .2s}
+.nav-group.open>.nav-row .chev .ic{transform:rotate(90deg)}
+.nav-children{display:none;margin:2px 0 4px 17px;padding-left:9px;border-left:1px solid rgba(255,255,255,.13)}
+.nav-group.open>.nav-children{display:block}
+.nav-children .nav-item{font-size:13.5px;min-height:36px}
+.side-foot{padding:14px 18px 20px;border-top:1px solid rgba(255,255,255,.08);margin-top:10px;display:flex;gap:10px;align-items:center}
+.side-foot .who{font-size:13px;color:#fff;font-weight:600;line-height:1.25}
+.side-foot .role{font-size:12px;color:var(--side-dim)}
+.avatar{width:34px;height:34px;border-radius:50%;flex:none;display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:#fff;letter-spacing:.02em}
+.avatar.sm{width:26px;height:26px;font-size:10px}
+
+/* ---------- content primitives ---------- */
+.page-head{margin:2px 0 18px}
+.eyebrow{font-size:12px;font-weight:600;letter-spacing:.13em;text-transform:uppercase;color:var(--teal-d);margin:0 0 6px}
+h1{font-size:27px;line-height:1.15;margin:0 0 7px;letter-spacing:-.01em}
+h2{font-size:17px;margin:0;letter-spacing:-.005em}
+h3{font-size:14.5px;margin:0}
+.lede{color:var(--muted);max-width:72ch;margin:0}
+.grid{display:grid;gap:14px}
+.g-kpi{grid-template-columns:repeat(4,1fr)}
+.g-2{grid-template-columns:1fr 1fr}
+.g-3{grid-template-columns:repeat(3,1fr)}
+.g-main{grid-template-columns:minmax(0,1.65fr) minmax(0,1fr)}
+.mt{margin-top:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:18px}
+.card.flush{padding:0;overflow:hidden}
+.card-head{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.card-head .sub{color:var(--muted);font-size:13px}
+.card-head .right{margin-left:auto}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:15px 16px}
+.kpi .k-label{font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);display:flex;align-items:center;gap:6px}
+.kpi .k-value{font-size:27px;font-weight:700;letter-spacing:-.02em;margin:5px 0 2px;font-variant-numeric:tabular-nums}
+.kpi .k-note{font-size:12.5px;color:var(--muted)}
+.delta{font-weight:600;font-size:12.5px}
+.delta.up{color:var(--green)} .delta.down{color:var(--red)} .delta.flat{color:var(--muted)}
+.pill{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:600;padding:2px 9px;border-radius:999px;white-space:nowrap}
+.pill::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.pill.green{background:var(--green-soft);color:var(--green)}
+.pill.amber{background:var(--amber-soft);color:#8a5d0d}
+.pill.red{background:var(--red-soft);color:var(--red)}
+.pill.blue{background:var(--blue-soft);color:var(--blue)}
+.pill.teal{background:var(--teal-soft);color:var(--teal-d)}
+.pill.violet{background:var(--violet-soft);color:var(--violet)}
+.pill.grey{background:#edf1f3;color:var(--muted)}
+.pill.plain::before{display:none}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:37px;padding:7px 14px;border-radius:9px;border:1px solid var(--line);background:#fff;color:var(--ink);font-size:13.5px;font-weight:600;text-decoration:none}
+.btn:hover{border-color:#bccdd6;background:#f7fafb}
+.btn.primary{background:var(--teal);border-color:var(--teal);color:#fff}
+.btn.primary:hover{background:var(--teal-d)}
+.btn.small{min-height:36px;padding:5px 11px;font-size:13px}
+.btn:disabled{opacity:.5;cursor:default}
+.link-btn{background:none;border:0;color:var(--teal-d);font-weight:600;font-size:13.5px;padding:6px 2px;min-height:36px}
+.rowline{display:flex;align-items:center;gap:11px;padding:11px 0;border-top:1px solid var(--line2)}
+.rowline:first-of-type{border-top:0}
+.rowline .grow{flex:1 1 190px;min-width:0}
+.rowline .title{font-weight:600;font-size:14px}
+.rowline .meta{color:var(--muted);font-size:12.5px;margin-top:1px}
+.rowline .end{text-align:right;flex:none}
+button.rowline{width:100%;background:none;border-left:0;border-right:0;border-bottom:0;text-align:left;font:inherit;color:inherit}
+button.rowline:hover{background:#f7fafb}
+.bar{height:7px;border-radius:99px;background:#e6edf0;overflow:hidden}
+.bar>i{display:block;height:100%;border-radius:99px;background:var(--teal)}
+.bar.amber>i{background:#d99a26}.bar.red>i{background:#cf554e}.bar.green>i{background:#3f9a63}.bar.blue>i{background:#4a7fbc}
+.health{display:flex;align-items:center;gap:8px;min-width:104px}
+.health .bar{flex:1}
+.health b{font-family:"IBM Plex Mono",monospace;font-size:13px;min-width:24px;text-align:right}
+.toolbar{display:flex;gap:9px;flex-wrap:wrap;align-items:center;margin-bottom:13px}
+.search{flex:1;min-width:190px;display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:9px;background:#fff;padding:0 11px;min-height:38px;color:var(--faint)}
+.search input{border:0;outline:0;font:inherit;flex:1;min-width:0;background:none;color:var(--ink);min-height:36px}
+select{font:inherit;font-size:13.5px;min-height:38px;border:1px solid var(--line);border-radius:9px;background:#fff;padding:6px 9px;color:var(--ink)}
+.empty{padding:26px 16px;text-align:center;color:var(--muted)}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th{text-align:left;font-size:11.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);font-weight:600;padding:10px 14px;border-bottom:1px solid var(--line);background:#f7fafb;white-space:nowrap}
+td{padding:11px 14px;border-bottom:1px solid var(--line2);vertical-align:middle}
+tr:last-child td{border-bottom:0}
+tbody tr.clickable{cursor:pointer}
+tbody tr.clickable:hover{background:#f7fafb}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.mut{color:var(--muted)} .small{font-size:12.5px}
+.check-item{display:flex;gap:11px;padding:11px 0;border-top:1px solid var(--line2);align-items:flex-start}
+.check-item:first-of-type{border-top:0}
+.check-item label{flex:1;min-width:0;cursor:pointer;display:flex;gap:11px;align-items:flex-start;min-height:36px}
+.check-item input[type=checkbox]{width:19px;height:19px;flex:none;margin:2px 0 0;accent-color:var(--teal);cursor:pointer}
+.check-item .t{font-weight:600;font-size:14px}
+.check-item .m{color:var(--muted);font-size:12.5px;margin-top:1px}
+.check-item.done .t{color:var(--faint);text-decoration:line-through}
+.check-item.done .m{color:var(--faint)}
+.tag{font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12.5px;color:var(--muted)}
+.legend i{width:9px;height:9px;border-radius:3px;display:inline-block;margin-right:5px}
+.callout{border-radius:var(--radius);padding:16px 18px;border:1px solid}
+.callout.amber{background:#fdf7e9;border-color:#ecd9ac}
+.callout.teal{background:var(--teal-soft);border-color:#bfe0e2}
+.callout p{margin:4px 0 0;color:#3d4f5a}
+.dept-card{display:block;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:17px;font:inherit;color:inherit}
+.dept-card:hover{border-color:#b9ccd5}
+.dept-card .d-ic{width:38px;height:38px;border-radius:10px;display:flex;align-items:center;justify-content:center;margin-bottom:11px}
+.dept-card p{color:var(--muted);font-size:13.5px;margin:5px 0 12px}
+.dept-card .d-foot{display:flex;gap:14px;flex-wrap:wrap;font-size:12.5px;color:var(--muted)}
+.dept-card .d-foot b{color:var(--ink);font-variant-numeric:tabular-nums}
+.person-chip{display:inline-flex;align-items:center;gap:7px;font-size:13px;font-weight:500;white-space:nowrap}
+
+/* calendar */
+.cal-head{display:flex;align-items:center;gap:10px;margin-bottom:12px;flex-wrap:wrap}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
+.cal-dow{font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);text-align:center;padding:4px 0}
+.cal-day{min-height:74px;border:1px solid var(--line2);border-radius:9px;padding:6px 7px;font-size:12px;background:#fbfcfd}
+.cal-day.out{opacity:.38}
+.cal-day.today{border-color:var(--teal);background:var(--teal-soft)}
+.cal-day .dnum{font-weight:600;font-family:"IBM Plex Mono",monospace;font-size:12px}
+.cal-ev{margin-top:4px;font-size:11px;line-height:1.3;font-weight:600;border-radius:5px;padding:2px 5px;background:var(--blue-soft);color:var(--blue)}
+.cal-ev.release{background:var(--teal-soft);color:var(--teal-d)}
+.cal-ev.risk{background:var(--amber-soft);color:#8a5d0d}
+
+/* drawer */
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(430px,94vw);background:#fff;z-index:80;box-shadow:-18px 0 44px rgba(10,32,46,.22);transform:translateX(105%);visibility:hidden;transition:transform .26s ease,visibility 0s .26s;overflow-y:auto;padding:22px 22px calc(26px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+.drawer.open{transform:none;visibility:visible;transition:transform .26s ease}
+.drawer .x{position:absolute;top:14px;right:14px;width:38px;height:38px;border:1px solid var(--line);background:#fff;border-radius:9px;display:flex;align-items:center;justify-content:center}
+.kv{display:grid;grid-template-columns:118px 1fr;gap:8px 14px;font-size:13.5px;margin:14px 0}
+.kv dt{color:var(--muted)} .kv dd{margin:0;font-weight:500}
+.drawer-scrim{display:none;position:fixed;inset:0;background:rgba(8,24,36,.45);z-index:70}
+.drawer-scrim.open{display:block}
+
+/* about layers */
+.layer{display:flex;gap:14px;padding:15px 0;border-top:1px solid var(--line2)}
+.layer:first-of-type{border-top:0}
+.layer .l-ic{width:40px;height:40px;border-radius:11px;flex:none;display:flex;align-items:center;justify-content:center}
+.layer p{margin:3px 0 0;color:var(--muted);font-size:13.5px;max-width:68ch}
+.foot-note{margin-top:22px;color:var(--muted);font-size:12.5px;text-align:center}
+
+@media (max-width:1080px){.g-kpi{grid-template-columns:repeat(2,1fr)}.g-3{grid-template-columns:1fr 1fr}.g-main{grid-template-columns:1fr}}
+.grid>*{min-width:0}
+.card,.kpi{min-width:0}
+.rowline{flex-wrap:wrap}
+.check-item{flex-wrap:wrap}
+@media (max-width:920px){
+  .sidebar{transform:translateX(-105%);visibility:hidden;transition:transform .25s ease,visibility 0s .25s;box-shadow:18px 0 44px rgba(10,32,46,.3)}
+  .sidebar.open{transform:none;visibility:visible;transition:transform .25s ease}
+  .topbar .crumb span{display:none}
+  .scrim.open{display:block}
+  .mainwrap{margin-left:0}
+  .menu-btn{display:inline-flex}
+  main{padding:18px 15px 52px}
+  .topbar{padding:9px 14px}
+  .date-chip{display:none}
+  h1{font-size:23px}
+}
+@media (max-width:640px){
+  .g-2,.g-3{grid-template-columns:1fr}
+  .g-kpi{grid-template-columns:1fr 1fr;gap:10px}
+  .kpi .k-value{font-size:22px}
+  .card{padding:15px}
+  .cal-day{min-height:56px;padding:4px}
+  .cal-ev{font-size:0;padding:0;height:7px;border-radius:99px;margin-top:5px}
+  .demo-pill{font-size:11px;padding:4px 8px}
+  table.resp thead{display:none}
+  table.resp tr{display:block;padding:10px 14px;border-bottom:1px solid var(--line2)}
+  table.resp td{display:flex;justify-content:space-between;gap:16px;border:0;padding:3px 0;text-align:right}
+  table.resp td::before{content:attr(data-l);color:var(--muted);font-size:11.5px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;text-align:left;padding-top:2px}
+  table.resp td:first-child{font-weight:600;text-align:left}
+  table.resp td:first-child::before{display:none}
+  .health{min-width:92px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M9.5 21v-6h5v6"/></symbol>
+  <symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.2 3.4-5 6.5-5s5.7 1.8 6.5 5"/><path d="M16 5.2a3.5 3.5 0 0 1 0 5.9M18.6 15.4c1.6.7 2.6 2.2 3 4.6"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.8"/><path d="M4.5 20.5c1-3.6 4-5.5 7.5-5.5s6.5 1.9 7.5 5.5"/></symbol>
+  <symbol id="i-layers" viewBox="0 0 24 24"><path d="m12 3 9 5-9 5-9-5 9-5Z"/><path d="m3 13 9 5 9-5"/></symbol>
+  <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v3M12 18.2v3M2.8 12h3M18.2 12h3M5.5 5.5l2.1 2.1M16.4 16.4l2.1 2.1M18.5 5.5l-2.1 2.1M7.6 16.4l-2.1 2.1"/></symbol>
+  <symbol id="i-headset" viewBox="0 0 24 24"><path d="M4 13a8 8 0 0 1 16 0"/><rect x="3" y="13" width="4" height="7" rx="1.6"/><rect x="17" y="13" width="4" height="7" rx="1.6"/><path d="M19 20a4 4 0 0 1-4 2h-2"/></symbol>
+  <symbol id="i-key" viewBox="0 0 24 24"><circle cx="8" cy="15" r="4.5"/><path d="m11.2 11.8 8.3-8.3M16 7l3 3M13.5 9.5l2.5 2.5"/></symbol>
+  <symbol id="i-card" viewBox="0 0 24 24"><rect x="2.5" y="5" width="19" height="14" rx="2.5"/><path d="M2.5 10h19"/></symbol>
+  <symbol id="i-sprout" viewBox="0 0 24 24"><path d="M12 21v-8"/><path d="M12 13c0-3.5-2.8-5.5-7-5.5 0 4.2 2 7 7 5.5Z"/><path d="M12 10c0-3.5 2.8-5.5 7-5.5 0 4.2-2 7-7 5.5Z"/></symbol>
+  <symbol id="i-compass" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="m15.5 8.5-2 5-5 2 2-5 5-2Z"/></symbol>
+  <symbol id="i-flag" viewBox="0 0 24 24"><path d="M5 21V4"/><path d="M5 4h12l-2.5 4L17 12H5"/></symbol>
+  <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M2.5 12h19M12 2.5c2.7 2.6 4 5.8 4 9.5s-1.3 6.9-4 9.5c-2.7-2.6-4-5.8-4-9.5s1.3-6.9 4-9.5Z"/></symbol>
+  <symbol id="i-out" viewBox="0 0 24 24"><path d="M15 4h4v16h-4"/><path d="M3 12h12M11 7l5 5-5 5"/></symbol>
+  <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20.5S3.5 15.4 3.5 9.6A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8.5 3.6c0 5.8-8.5 10.9-8.5 10.9Z"/><path d="M6 12h3l1.5-2.5L13 13l1-1h4"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3 5 5.5v5.7c0 4.6 3 7.7 7 9.8 4-2.1 7-5.2 7-9.8V5.5L12 3Z"/><path d="m9 11.5 2.2 2.2L15.5 9.4"/></symbol>
+  <symbol id="i-cal" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2.5"/><path d="M3 10h18M8 3v4M16 3v4"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24"><path d="M5 3.5h13.5V20H5z"/><path d="M5 17.5h13.5M9 8h6"/></symbol>
+  <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 7.5A1.5 1.5 0 0 1 4.5 6h5l2 2.5h8A1.5 1.5 0 0 1 21 10v8a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18V7.5Z"/></symbol>
+  <symbol id="i-bulb" viewBox="0 0 24 24"><path d="M9.5 18h5M10.5 21h3"/><path d="M12 3a6 6 0 0 1 3.6 10.8c-.6.5-1.1 1.2-1.3 2.2H9.7c-.2-1-.7-1.7-1.3-2.2A6 6 0 0 1 12 3Z"/></symbol>
+  <symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/></symbol>
+  <symbol id="i-cpu" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/><rect x="10" y="10" width="4" height="4"/><path d="M9 6V3M15 6V3M9 21v-3M15 21v-3M6 9H3M6 15H3M21 9h-3M21 15h-3"/></symbol>
+  <symbol id="i-crown" viewBox="0 0 24 24"><path d="m3 18 1.5-9L10 13l2-6.5L14 13l5.5-4L21 18H3Z"/><path d="M4 21h16"/></symbol>
+  <symbol id="i-chev" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20.5 20.5-4.6-4.6"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M12 11v5.5M12 7.6v.2"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="m4.5 12.5 5 5 10-11"/></symbol>
+  <symbol id="i-route" viewBox="0 0 24 24"><circle cx="6" cy="19" r="2.6"/><circle cx="18" cy="5" r="2.6"/><path d="M6 16.4V10a3 3 0 0 1 3-3h6.4"/></symbol>
+</svg>
+
+<div class="app">
+  <aside class="sidebar" id="sidebar" aria-label="Workspace navigation">
+    <div class="brand">
+      <div class="brand-row">
+        <span class="brand-mark"><svg class="ic"><use href="#i-route"/></svg></span>
+        <div>
+          <div class="brand-name">Crewline</div>
+          <div class="brand-sub">Operations Workspace</div>
+        </div>
+      </div>
+      <p class="brand-note"><b>Portfolio demo.</b> Crewline is a fictional field-services software company. Every person, customer, and figure here is invented.</p>
+    </div>
+    <nav class="nav" id="nav"></nav>
+    <div class="side-foot">
+      <span class="avatar" style="background:#0e7c86">MP</span>
+      <div>
+        <div class="who">Maya Patel</div>
+        <div class="role">CX Operations Lead · demo viewer</div>
+      </div>
+    </div>
+  </aside>
+  <div class="scrim" id="scrim"></div>
+
+  <div class="mainwrap">
+    <header class="topbar">
+      <button class="menu-btn" id="menuBtn" aria-label="Open navigation"><svg class="ic"><use href="#i-menu"/></svg></button>
+      <div class="crumb" id="crumb">Daily briefing</div>
+      <div class="spacer"></div>
+      <span class="date-chip">Tuesday, Jan 12, 2027 · demo date</span>
+      <span class="demo-pill"><i></i>Fictional data</span>
+    </header>
+    <main id="view" tabindex="-1"></main>
+  </div>
+</div>
+
+<div class="drawer-scrim" id="drawerScrim"></div>
+<aside class="drawer" id="drawer" aria-label="Account detail" aria-hidden="true"></aside>
+
+<script>
+"use strict";
+/* ============================================================
+   One fictional dataset. Every view reads from these records,
+   so briefing, department, and leadership figures reconcile.
+   ============================================================ */
+var PEOPLE = [
+  {id:"maya",  name:"Maya Patel",   role:"CX Operations Lead",        dept:"CX Operations",   color:"#0e7c86"},
+  {id:"jordan",name:"Jordan Ellis", role:"CX Operations Specialist",  dept:"CX Operations",   color:"#2f62a8"},
+  {id:"priya", name:"Priya Nair",   role:"Customer Support Manager",  dept:"Customer Support",color:"#6a4fa3"},
+  {id:"sam",   name:"Sam Okafor",   role:"Support Specialist",        dept:"Customer Support",color:"#b97a0f"},
+  {id:"elena", name:"Elena Ruiz",   role:"Key Account Manager",       dept:"Key Accounts",    color:"#2c7a4b"},
+  {id:"marcus",name:"Marcus Bell",  role:"Key Account Manager",       dept:"Key Accounts",    color:"#bc3a34"},
+  {id:"dana",  name:"Dana Kim",     role:"Billing Operations Lead",   dept:"Billing Operations",color:"#8a5d0d"},
+  {id:"theo",  name:"Theo Grant",   role:"Solutions Lead",            dept:"Growth",          color:"#3d7a8c"},
+  {id:"nina",  name:"Nina Brooks",  role:"Onboarding Specialist",     dept:"Growth",          color:"#c25e7c"},
+  {id:"caleb", name:"Caleb Ortiz",  role:"Onboarding Specialist",     dept:"Growth",          color:"#5b7a2c"},
+  {id:"iris",  name:"Iris Chen",    role:"Web Team Lead",             dept:"Growth",          color:"#4a4fa3"},
+  {id:"owen",  name:"Owen Murphy",  role:"Web Specialist",            dept:"Growth",          color:"#7a5a2c"},
+  {id:"rosa",  name:"Rosa Alvarez", role:"Director of CX",            dept:"Leadership",      color:"#94355e"},
+  {id:"ben",   name:"Ben Carter",   role:"Automation Engineer",       dept:"CX Operations",   color:"#33665e"}
+];
+function person(id){ for(var i=0;i<PEOPLE.length;i++) if(PEOPLE[i].id===id) return PEOPLE[i]; return PEOPLE[0]; }
+function initials(n){ return n.split(" ").map(function(w){return w[0];}).join("").slice(0,2).toUpperCase(); }
+
+var ACCOUNTS = [
+  {id:"bluepeak", name:"Bluepeak Plumbing Co.",      trade:"Plumbing",           mrr:1840, health:42, owner:"elena",  renewal:"Feb 18", seats:38, tickets:14, lastTouch:"Jan 9",  signal:"Usage down 31% since their dispatch change; two crews stopped opening the mobile app.", next:"Executive check-in Thursday with Elena and Maya; bring crew-level usage recap."},
+  {id:"summit",   name:"Summit HVAC Group",          trade:"HVAC",               mrr:2260, health:58, owner:"marcus", renewal:"Mar 4",  seats:47, tickets:9,  lastTouch:"Jan 8",  signal:"Two of five locations never finished activation; seasonal staff churned.", next:"Location-by-location activation plan due Friday."},
+  {id:"harbor",   name:"Harbor Electric",            trade:"Electrical",         mrr:1325, health:86, owner:"elena",  renewal:"Apr 12", seats:29, tickets:3,  lastTouch:"Jan 10", signal:"Expanded to a second branch in December; quoting feature adopted by all estimators.", next:"Expansion quote for 8 seats sent; awaiting signature."},
+  {id:"greenscape",name:"GreenScape Landscaping",    trade:"Landscaping",        mrr:940,  health:78, owner:"marcus", renewal:"May 2",  seats:21, tickets:2,  lastTouch:"Jan 6",  signal:"Steady seasonal usage; owner asked about spring crew onboarding.", next:"Send spring onboarding checklist in February."},
+  {id:"apex",     name:"Apex Roofing Partners",      trade:"Roofing",            mrr:3120, health:64, owner:"elena",  renewal:"Feb 27", seats:64, tickets:11, lastTouch:"Jan 11", signal:"Largest account. Billing dispute on seat count; support volume up after storm season.", next:"Dana to reconcile seat audit before renewal call Jan 20."},
+  {id:"brighthome",name:"BrightHome Cleaning",       trade:"Cleaning",           mrr:760,  health:91, owner:"marcus", renewal:"Jun 15", seats:18, tickets:1,  lastTouch:"Jan 5",  signal:"Power user of recurring schedules; referred two neighboring franchises.", next:"Ask for a case-study quote this quarter."},
+  {id:"northgate",name:"Northgate Property Care",    trade:"Property maintenance",mrr:1985,health:37, owner:"elena",  renewal:"Feb 9",  seats:41, tickets:16, lastTouch:"Jan 7",  signal:"Internal champion left in December; new ops manager evaluating alternatives.", next:"Save play: value review with new ops manager, scheduled Jan 15."},
+  {id:"riverbend",name:"Riverbend Plumbing & Drain", trade:"Plumbing",           mrr:1540, health:72, owner:"marcus", renewal:"Mar 19", seats:33, tickets:5,  lastTouch:"Jan 9",  signal:"Healthy usage; invoice reminders automated last month.", next:"Quarterly review booked Jan 28."},
+  {id:"solarnest",name:"SolarNest Installers",       trade:"Solar",              mrr:2675, health:55, owner:"elena",  renewal:"Aug 30", seats:52, tickets:8,  lastTouch:"Jan 10", signal:"Onboarding stalled at data import; crew roster still in spreadsheets.", next:"Nina to run import workshop Wednesday."},
+  {id:"everline", name:"Everline Pest Control",      trade:"Pest control",       mrr:890,  health:83, owner:"marcus", renewal:"Apr 25", seats:19, tickets:2,  lastTouch:"Jan 4",  signal:"Route density up 12% after adopting dispatch board.", next:"No action; monitor."},
+  {id:"stonebridge",name:"Stonebridge Builders",     trade:"Construction",       mrr:3410, health:69, owner:"elena",  renewal:"Mar 11", seats:71, tickets:10, lastTouch:"Jan 11", signal:"Biggest seat count. Two project managers want custom reporting we do not offer yet.", next:"Theo scoping a reporting workaround with exports."},
+  {id:"freshair", name:"FreshAir HVAC",              trade:"HVAC",               mrr:1180, health:88, owner:"marcus", renewal:"May 20", seats:26, tickets:2,  lastTouch:"Jan 8",  signal:"Maintenance-plan renewals automated; owner very engaged.", next:"Invite to customer advisory group."},
+  {id:"metro",    name:"Metro Garage Doors",         trade:"Garage doors",       mrr:685,  health:49, owner:"marcus", renewal:"Feb 14", seats:15, tickets:7,  lastTouch:"Jan 3",  signal:"Payment failed twice; owner unresponsive to two check-ins.", next:"Dana: card update call today; Marcus: save outreach."},
+  {id:"willow",   name:"Willow Creek Landscaping",   trade:"Landscaping",        mrr:720,  health:94, owner:"elena",  renewal:"Jul 1",  seats:16, tickets:0,  lastTouch:"Jan 10", signal:"Highest health in book; uses every module including reviews.", next:"Feature in February customer spotlight (with permission)."},
+  {id:"pioneer",  name:"Pioneer Appliance Repair",   trade:"Appliance repair",   mrr:540,  health:61, owner:"marcus", renewal:"Mar 28", seats:12, tickets:4,  lastTouch:"Jan 6",  signal:"Small team, sporadic logins; parts ordering still done by phone.", next:"Send parts-ordering quick-start; check in next week."},
+  {id:"cascade",  name:"Cascade Water Systems",      trade:"Water systems",      mrr:1735, health:76, owner:"elena",  renewal:"Nov 18", seats:36, tickets:3,  lastTouch:"Jan 11", signal:"New customer, week 3 of onboarding; dispatch board live, invoicing next.", next:"Caleb: invoicing go-live session Friday."}
+];
+function account(id){ for(var i=0;i<ACCOUNTS.length;i++) if(ACCOUNTS[i].id===id) return ACCOUNTS[i]; return ACCOUNTS[0]; }
+function acctStatus(a){ return a.health<50 ? "At risk" : (a.health<70 ? "Watch" : "Healthy"); }
+
+var PRIORITIES = [
+  {id:"p1", title:"Confirm save-play owner for Northgate Property Care before Thursday's value review", meta:"Account Health · Elena Ruiz · renewal Feb 9", tag:"At risk", done:false},
+  {id:"p2", title:"Approve release notes for Dispatch Board 2.4 and confirm support macros are updated", meta:"Release Calendar · Priya Nair · ships Jan 14", tag:"Release", done:false},
+  {id:"p3", title:"Review the seat-count reconciliation for Apex Roofing Partners with Dana", meta:"Billing Operations · Dana Kim · renewal Feb 27", tag:"Billing", done:false},
+  {id:"p4", title:"Decide whether the cancellation-reason taxonomy ships this sprint or next", meta:"CX Operations · Jordan Ellis · blocks Q1 reporting", tag:"Decision", done:false},
+  {id:"p5", title:"Check Trust & Safety queue: 3 flagged accounts awaiting a second reviewer", meta:"Shared Operations · Sam Okafor · oldest flag 26h", tag:"Review", done:false},
+  {id:"p6", title:"Send leadership the weekly at-risk summary (3 accounts, $4,510 MRR)", meta:"Leadership · Rosa Alvarez · due 4:00 PM", tag:"Reporting", done:false}
+];
+var BLOCKERS = [
+  {title:"Cancellation taxonomy decision blocks churn reporting rebuild", owner:"jordan", age:"6 days", impact:"Insights dashboard still shows December reasons in the old categories."},
+  {title:"Metro Garage Doors payment method expired; owner unreachable", owner:"dana", age:"5 days", impact:"$685 MRR moves to involuntary churn Feb 14 if unresolved."},
+  {title:"SolarNest data import waiting on customer roster file", owner:"nina", age:"4 days", impact:"Onboarding go-live slips a week if not received by Wednesday."},
+  {title:"Web Team waiting on legal review for pricing-page claims", owner:"iris", age:"3 days", impact:"February campaign landing page cannot publish."}
+];
+var TASKS = [
+  {title:"Draft at-risk playbook v2 for champion-departure accounts", owner:"maya", dept:"CX Operations", due:"Jan 13", pri:"High", status:"In progress"},
+  {title:"Audit support macros against Dispatch Board 2.4 changes", owner:"priya", dept:"Customer Support", due:"Jan 13", pri:"High", status:"In progress"},
+  {title:"Reconcile Apex seat count and prepare renewal summary", owner:"dana", dept:"Billing Operations", due:"Jan 14", pri:"High", status:"In progress"},
+  {title:"Build crew-level usage recap for Bluepeak check-in", owner:"elena", dept:"Key Accounts", due:"Jan 14", pri:"High", status:"Not started"},
+  {title:"Map old cancellation reasons to the new taxonomy", owner:"jordan", dept:"CX Operations", due:"Jan 15", pri:"Medium", status:"Blocked"},
+  {title:"Run SolarNest roster import workshop", owner:"nina", dept:"Growth", due:"Jan 14", pri:"High", status:"Scheduled"},
+  {title:"Cascade invoicing go-live session", owner:"caleb", dept:"Growth", due:"Jan 16", pri:"Medium", status:"Scheduled"},
+  {title:"Publish February campaign landing page (pending legal)", owner:"owen", dept:"Growth", due:"Jan 20", pri:"Medium", status:"Blocked"},
+  {title:"Scope reporting workaround for Stonebridge project managers", owner:"theo", dept:"Growth", due:"Jan 17", pri:"Medium", status:"In progress"},
+  {title:"Review 3 flagged accounts in Trust & Safety queue", owner:"sam", dept:"Customer Support", due:"Jan 12", pri:"High", status:"In progress"},
+  {title:"Update onboarding checklist for seasonal crews", owner:"caleb", dept:"Growth", due:"Jan 21", pri:"Low", status:"Not started"},
+  {title:"Instrument health-score inputs for invoicing adoption", owner:"ben", dept:"CX Operations", due:"Jan 18", pri:"Medium", status:"In progress"},
+  {title:"Prepare Q1 capacity plan for Support weekend coverage", owner:"priya", dept:"Customer Support", due:"Jan 19", pri:"Medium", status:"Not started"},
+  {title:"Weekly at-risk summary to leadership", owner:"maya", dept:"CX Operations", due:"Jan 12", pri:"High", status:"In progress"}
+];
+var PROJECTS = [
+  {name:"Cancellation-reason taxonomy & churn reporting rebuild", dept:"CX Operations", owner:"jordan", status:"Blocked", due:"Jan 30", progress:55, impact:"One shared reason list for Cancellations, Account Health, and Insights."},
+  {name:"Health-score v2: add invoicing and quoting adoption signals", dept:"CX Operations", owner:"ben", status:"In progress", due:"Feb 6", progress:40, impact:"Earlier warning on accounts like Bluepeak, where usage fell before tickets rose."},
+  {name:"Dispatch Board 2.4 rollout and enablement", dept:"Customer Support", owner:"priya", status:"In progress", due:"Jan 16", progress:80, impact:"Macros, help articles, and in-app tour ready before the Jan 14 release."},
+  {name:"Key-account value-review template", dept:"Key Accounts", owner:"elena", status:"In progress", due:"Jan 23", progress:65, impact:"Consistent renewal story for the 16-account key book."},
+  {name:"Failed-payment recovery sequence", dept:"Billing Operations", owner:"dana", status:"In progress", due:"Jan 27", progress:50, impact:"Dunning emails plus owner call list; targets involuntary churn like Metro."},
+  {name:"Seasonal-crew onboarding fast lane", dept:"Growth", owner:"nina", status:"Not started", due:"Feb 13", progress:10, impact:"Spring hiring surge for landscaping and HVAC customers."},
+  {name:"Pricing-page refresh for February campaign", dept:"Growth", owner:"iris", status:"Blocked", due:"Jan 20", progress:70, impact:"Waiting on legal review of two claims."},
+  {name:"Support weekend coverage pilot", dept:"Customer Support", owner:"sam", status:"In progress", due:"Feb 1", progress:35, impact:"Saturday queue coverage for storm-season spikes."},
+  {name:"Customer advisory group launch", dept:"Customer Experience", owner:"rosa", status:"Not started", due:"Feb 20", progress:15, impact:"Six accounts, quarterly sessions, roadmap input."},
+  {name:"Automation intake office hours", dept:"CX Operations", owner:"maya", status:"In progress", due:"Jan 31", progress:60, impact:"Weekly triage of Automation Ideas with Ben; keeps the pipeline honest."}
+];
+var IDEAS = [
+  {id:"i1", title:"Auto-draft the weekly at-risk summary from Account Health", by:"maya", dept:"CX Operations", votes:23, hours:6, status:"Scoped", effort:"M", note:"Draft only. A human reviews and sends; nothing goes to leadership automatically."},
+  {id:"i2", title:"Flag accounts where usage drops 25% week over week", by:"elena", dept:"Key Accounts", votes:19, hours:4, status:"Building", effort:"M", note:"Would have caught Bluepeak two weeks earlier. Feeds the health score, not a customer email."},
+  {id:"i3", title:"Turn cancellation call notes into structured reason codes", by:"jordan", dept:"CX Operations", votes:17, hours:8, status:"Triage", effort:"L", note:"Depends on the new taxonomy decision. Suggested codes, human confirms."},
+  {id:"i4", title:"Failed-payment owner call list, sorted by MRR and days overdue", by:"dana", dept:"Billing Operations", votes:14, hours:3, status:"Live", effort:"S", note:"Shipped in December. Dana works the list; no automated calls."},
+  {id:"i5", title:"Onboarding roster import validator with plain-language errors", by:"nina", dept:"Growth", votes:15, hours:5, status:"Scoped", effort:"M", note:"SolarNest-style stalls become self-serve fixes for the customer."},
+  {id:"i6", title:"Summarize long support threads into the account timeline", by:"priya", dept:"Customer Support", votes:12, hours:7, status:"Intake", effort:"L", note:"Summary attached to the account record so Key Accounts sees context without reading 40 messages."},
+  {id:"i7", title:"Release-note drafts from merged change descriptions", by:"iris", dept:"Growth", votes:9, hours:2, status:"Intake", effort:"S", note:"Draft for the Web Team to edit; product still approves final wording."},
+  {id:"i8", title:"Duplicate-account detector for Trust & Safety review", by:"sam", dept:"Customer Support", votes:11, hours:4, status:"Triage", effort:"M", note:"Flags likely duplicates for a human reviewer; never merges automatically."}
+];
+var FLEET = [
+  {name:"At-risk usage-drop detector", owner:"ben", runs:112, success:99.1, hours:14, status:"Healthy", last:"Today 6:00 AM", note:"Feeds Account Health signals; alerts Maya and the account owner."},
+  {name:"Failed-payment call list builder", owner:"dana", runs:35, success:100, hours:11, status:"Healthy", last:"Today 7:30 AM", note:"Sorts overdue accounts for Dana's morning calls."},
+  {name:"Support macro suggester", owner:"priya", runs:486, success:96.4, hours:22, status:"Watch", last:"12 min ago", note:"Suggests a macro; agent always edits and sends. Accuracy dipped after 2.4 beta."},
+  {name:"Onboarding milestone nudges", owner:"nina", runs:74, success:98.6, hours:9, status:"Healthy", last:"Today 8:00 AM", note:"Internal reminders to specialists, not customer messages."},
+  {name:"Cancellation reason tagger (beta)", owner:"jordan", runs:41, success:91.2, hours:6, status:"Watch", last:"Yesterday", note:"Suggests reason codes from call notes; human confirms every tag."},
+  {name:"Release calendar sync", owner:"iris", runs:28, success:100, hours:3, status:"Healthy", last:"Today 9:00 AM", note:"Keeps Release Calendar and the help center in step."},
+  {name:"Health-score nightly recompute", owner:"ben", runs:7, success:99.8, hours:5, status:"Healthy", last:"Today 2:00 AM", note:"Recomputes all 16 key-account scores plus the wider book."},
+  {name:"Duplicate-account flagger", owner:"sam", runs:63, success:97.9, hours:4, status:"Healthy", last:"1 hr ago", note:"Flags for Trust & Safety review; never merges records on its own."}
+];
+var RELEASES = [
+  {date:"2027-01-14", title:"Dispatch Board 2.4", type:"Release", owner:"priya", detail:"Drag-to-reschedule, crew capacity warnings. Support macros and help articles ready.", risk:"Medium"},
+  {date:"2027-01-16", title:"Cascade invoicing go-live", type:"Customer milestone", owner:"caleb", detail:"Invoicing module switches on for Cascade Water Systems.", risk:"Low"},
+  {date:"2027-01-20", title:"Apex renewal call", type:"Customer milestone", owner:"elena", detail:"Seat reconciliation must land before this call.", risk:"High"},
+  {date:"2027-01-21", title:"Mobile app 5.1 (offline mode fixes)", type:"Release", owner:"iris", detail:"Fixes sync conflicts reported by roofing crews.", risk:"Medium"},
+  {date:"2027-01-28", title:"Invoice reminders v3", type:"Release", owner:"dana", detail:"Smarter reminder timing; Billing Ops owns the customer notice.", risk:"Low"},
+  {date:"2027-02-04", title:"Health-score v2 internal preview", type:"Internal", owner:"ben", detail:"CX Operations reviews new signals before they affect account pages.", risk:"Low"},
+  {date:"2027-02-09", title:"Northgate renewal date", type:"Customer milestone", owner:"elena", detail:"Save-play outcome lands here.", risk:"High"},
+  {date:"2027-02-11", title:"Quoting templates library", type:"Release", owner:"theo", detail:"Trade-specific quote templates for plumbing, HVAC, and roofing.", risk:"Medium"},
+  {date:"2027-02-18", title:"Bluepeak renewal date", type:"Customer milestone", owner:"elena", detail:"Usage recovery trend decides this one.", risk:"High"}
+];
+var CANCELLATIONS = [
+  {acct:"northgate", reason:"Champion left; evaluating alternatives", stage:"Save play active", save:"Value review Jan 15 with new ops manager; usage and ROI recap prepared."},
+  {acct:"bluepeak", reason:"Low adoption after dispatch change", stage:"At risk, no notice given", save:"Crew-level recap and retraining offer at Thursday check-in."},
+  {acct:"metro", reason:"Payment failure; owner unresponsive", stage:"Involuntary churn watch", save:"Card-update call today; grace period ends Feb 14."},
+  {acct:"summit", reason:"Two locations never activated", stage:"Watch", save:"Activation plan per location; partial downgrade offered as fallback."},
+  {acct:"pioneer", reason:"Sporadic use; price sensitivity", stage:"Watch", save:"Parts-ordering quick-start to deepen weekly use before Mar 28 renewal."}
+];
+var TRUST = [
+  {title:"Possible duplicate accounts: two signups, same phone number", sev:"Medium", age:"26h", owner:"sam", status:"Awaiting second reviewer", note:"Flagger matched on phone and trade. No merge until a human confirms."},
+  {title:"Unusual seat additions overnight on a trial account", sev:"High", age:"9h", owner:"sam", status:"In review", note:"38 seats added at 2 AM; could be a bulk import or account sharing."},
+  {title:"Review-request messages flagged as spammy by recipients", sev:"Medium", age:"2d", owner:"priya", status:"Awaiting second reviewer", note:"One customer sent 400 requests in an hour; template guidance may fix it."},
+  {title:"Login from a new country on a key account", sev:"Low", age:"5h", owner:"ben", status:"Verified with customer", note:"Owner traveling; confirmed by phone. Closed with a note on the account."},
+  {title:"Data-export volume spike before renewal", sev:"Medium", age:"1d", owner:"elena", status:"In review", note:"Exports often precede churn; account owner looped in before any action."}
+];
+var DOCS = [
+  {title:"At-risk playbook: champion departure", owner:"maya", updated:"Jan 10", status:"Current", dept:"CX Operations", note:"Steps, talk tracks, and the value-review template link."},
+  {title:"Cancellation taxonomy (draft v3)", owner:"jordan", updated:"Jan 9", status:"In review", dept:"CX Operations", note:"New shared reason list; decision needed this week."},
+  {title:"Dispatch Board 2.4 support guide", owner:"priya", updated:"Jan 11", status:"Current", dept:"Customer Support", note:"Macros, known issues, escalation path for release week."},
+  {title:"Failed-payment recovery runbook", owner:"dana", updated:"Jan 6", status:"Current", dept:"Billing Operations", note:"Dunning sequence, call script, grace-period rules."},
+  {title:"Seasonal-crew onboarding checklist", owner:"nina", updated:"Dec 18", status:"Needs update", dept:"Growth", note:"Spring version due before the February hiring surge."},
+  {title:"Trust & Safety review standards", owner:"sam", updated:"Jan 8", status:"Current", dept:"Shared Operations", note:"Two-reviewer rule, evidence notes, appeal handling."},
+  {title:"Release readiness checklist", owner:"iris", updated:"Jan 5", status:"Current", dept:"Shared Operations", note:"Support, docs, and customer-notice gates before any release."},
+  {title:"Health-score v2 signal definitions", owner:"ben", updated:"Jan 11", status:"In review", dept:"CX Operations", note:"What each signal means and what it must never trigger automatically."}
+];
+var SUPPORT = {
+  open:128, waitingFirst:19, medianFirst:"38 min", medianResolve:"6.4 hrs", csat:"94.2%",
+  themes:[
+    {theme:"Dispatch board scheduling questions", count:34, trend:"+18% (2.4 beta)", owner:"priya"},
+    {theme:"Invoice reminders and payment links", count:22, trend:"Flat", owner:"dana"},
+    {theme:"Mobile offline sync", count:17, trend:"Down after 5.0.3", owner:"sam"},
+    {theme:"Crew roster imports", count:13, trend:"+9%", owner:"nina"},
+    {theme:"Quoting templates", count:11, trend:"Flat", owner:"theo"}
+  ]
+};
+var TREND = [ /* fictional monthly series, shared by Insights + Leadership */
+  {m:"Aug", mrr:21.4, tickets:412, csat:92.8},
+  {m:"Sep", mrr:22.1, tickets:438, csat:93.1},
+  {m:"Oct", mrr:22.9, tickets:471, csat:93.6},
+  {m:"Nov", mrr:23.6, tickets:502, csat:93.9},
+  {m:"Dec", mrr:24.2, tickets:489, csat:94.0},
+  {m:"Jan*", mrr:24.6, tickets:512, csat:94.2}
+];
+</script>
+<script>
+"use strict";
+/* ---------- derived figures (single source of truth) ---------- */
+function sum(list, fn){ return list.reduce(function(a,x){ return a+fn(x); },0); }
+var TOTAL_MRR = sum(ACCOUNTS,function(a){return a.mrr;});
+var AT_RISK = ACCOUNTS.filter(function(a){return a.health<50;});
+var WATCH = ACCOUNTS.filter(function(a){return a.health>=50 && a.health<70;});
+var HEALTHY = ACCOUNTS.filter(function(a){return a.health>=70;});
+var AT_RISK_MRR = sum(AT_RISK,function(a){return a.mrr;});
+var OPEN_TASKS = TASKS.filter(function(t){return t.status!=="Done";});
+var BLOCKED = PROJECTS.filter(function(p){return p.status==="Blocked";});
+var FLEET_HOURS = sum(FLEET,function(f){return f.hours;});
+var IDEA_HOURS = sum(IDEAS.filter(function(i){return i.status!=="Live";}),function(i){return i.hours;});
+function money(n){ return "$"+n.toLocaleString("en-US"); }
+function esc(s){ return String(s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];}); }
+function icon(n){ return '<svg class="ic" aria-hidden="true"><use href="#i-'+n+'"/></svg>'; }
+function avatar(id, sm){ var p=person(id); return '<span class="avatar'+(sm?" sm":"")+'" style="background:'+p.color+'" title="'+esc(p.name)+'">'+initials(p.name)+'</span>'; }
+function personChip(id){ var p=person(id); return '<span class="person-chip">'+avatar(id,true)+esc(p.name)+'</span>'; }
+function statusPill(s){
+  var map={"At risk":"red","Watch":"amber","Healthy":"green","Blocked":"red","In progress":"blue","Not started":"grey","Scheduled":"teal","Intake":"grey","Triage":"amber","Scoped":"blue","Building":"violet","Live":"green","Current":"green","In review":"amber","Needs update":"red","High":"red","Medium":"amber","Low":"grey","Release":"teal","Internal":"violet","Customer milestone":"blue"};
+  return '<span class="pill '+(map[s]||"grey")+'">'+esc(s)+'</span>';
+}
+function healthBar(a){
+  var cls = a.health<50?"red":(a.health<70?"amber":"green");
+  return '<span class="health"><span class="bar '+cls+'"><i style="width:'+a.health+'%"></i></span><b>'+a.health+'</b></span>';
+}
+function kpi(label, value, note){ return '<div class="kpi"><div class="k-label">'+label+'</div><div class="k-value">'+value+'</div><div class="k-note">'+note+'</div></div>'; }
+function head(eyebrow, title, lede){
+  return '<div class="page-head"><p class="eyebrow">'+esc(eyebrow)+'</p><h1>'+esc(title)+'</h1>'+(lede?'<p class="lede">'+lede+'</p>':'')+'</div>';
+}
+function accountRow(a){
+  return '<button type="button" class="rowline" data-account="'+a.id+'" aria-label="Open '+esc(a.name)+' account detail">'
+    +'<span class="grow"><span class="title">'+esc(a.name)+'</span><span class="meta" style="display:block">'+esc(a.trade)+' · '+a.seats+' seats · renews '+a.renewal+' · owner '+esc(person(a.owner).name)+'</span></span>'
+    + healthBar(a)
+    + '<span class="end"><b class="num">'+money(a.mrr)+'</b><span class="meta" style="display:block">MRR</span></span>'
+    + statusPill(acctStatus(a))
+    + '</button>';
+}
+function taskRow(t){
+  return '<div class="rowline"><span class="grow"><span class="title">'+esc(t.title)+'</span><span class="meta" style="display:block">'+esc(t.dept)+' · due '+t.due+'</span></span>'
+    + personChip(t.owner) + statusPill(t.pri) + statusPill(t.status) + '</div>';
+}
+function projectRow(p){
+  return '<div class="rowline"><span class="grow"><span class="title">'+esc(p.name)+'</span><span class="meta" style="display:block">'+esc(p.impact)+'</span>'
+    + '<span class="bar" style="display:block;margin-top:8px;max-width:340px"><i style="width:'+p.progress+'%"></i></span></span>'
+    + '<span class="end"><span class="small mut">'+esc(p.dept)+'</span><span class="meta" style="display:block">'+esc(person(p.owner).name)+' · due '+p.due+' · '+p.progress+'%</span></span>'
+    + statusPill(p.status) + '</div>';
+}
+function releaseRow(r){
+  var d = new Date(r.date+"T12:00:00");
+  var label = d.toLocaleDateString("en-US",{weekday:"short",month:"short",day:"numeric"});
+  return '<div class="rowline"><span class="end" style="text-align:left;min-width:86px"><b class="num">'+label+'</b></span>'
+    +'<span class="grow"><span class="title">'+esc(r.title)+'</span><span class="meta" style="display:block">'+esc(r.detail)+'</span></span>'
+    + statusPill(r.type) + '<span class="small mut">Risk: '+r.risk+'</span></div>';
+}
+function deptCard(view, ic, color, bg, title, desc, foot){
+  return '<button type="button" class="dept-card" data-go="'+view+'"><span class="d-ic" style="background:'+bg+';color:'+color+'">'+icon(ic)+'</span>'
+    +'<h3>'+esc(title)+'</h3><p>'+esc(desc)+'</p><span class="d-foot">'+foot+'</span></button>';
+}
+
+/* ---------- navigation ---------- */
+var NAV = [
+  {label:"Front door", items:[
+    {view:"briefing", icon:"sun", name:"Daily briefing", cnt:function(){return PRIORITIES.filter(function(p){return !p.done;}).length;}},
+    {view:"my", icon:"home", name:"My Workspace"},
+    {view:"team", icon:"users", name:"My Team"}
+  ]},
+  {label:"Departments", items:[
+    {view:"cx", icon:"layers", name:"Customer Experience"},
+    {view:"cxops", icon:"gear", name:"CX Operations"},
+    {view:"support", icon:"headset", name:"Customer Support", cnt:function(){return SUPPORT.open;}},
+    {view:"keyaccounts", icon:"key", name:"Key Accounts", cnt:function(){return AT_RISK.length;}, alert:true, children:[
+      {view:"person-elena", icon:"user", name:"Elena Ruiz's workspace"},
+      {view:"person-marcus", icon:"user", name:"Marcus Bell's workspace"}
+    ]},
+    {view:"billing", icon:"card", name:"Billing Operations"},
+    {view:"growth", icon:"sprout", name:"Growth", children:[
+      {view:"solutions", icon:"compass", name:"Solutions"},
+      {view:"onboarding", icon:"flag", name:"Onboarding", children:[
+        {view:"person-nina", icon:"user", name:"Nina Brooks"},
+        {view:"person-caleb", icon:"user", name:"Caleb Ortiz"}
+      ]},
+      {view:"web", icon:"globe", name:"Web Team", children:[
+        {view:"person-iris", icon:"user", name:"Iris Chen"},
+        {view:"person-owen", icon:"user", name:"Owen Murphy"}
+      ]}
+    ]}
+  ]},
+  {label:"Shared operations", items:[
+    {view:"cancellations", icon:"out", name:"Cancellations", cnt:function(){return CANCELLATIONS.length;}},
+    {view:"health", icon:"heart", name:"Account Health", cnt:function(){return AT_RISK.length;}, alert:true},
+    {view:"trust", icon:"shield", name:"Trust & Safety Monitor", cnt:function(){return TRUST.filter(function(t){return t.status!=="Verified with customer";}).length;}},
+    {view:"releases", icon:"cal", name:"Release Calendar"},
+    {view:"docs", icon:"book", name:"Processes & documentation"}
+  ]},
+  {label:"Company", items:[
+    {view:"projects", icon:"folder", name:"Projects & requests", cnt:function(){return BLOCKED.length;}, alert:true},
+    {view:"ideas", icon:"bulb", name:"Automation ideas", cnt:function(){return IDEAS.filter(function(i){return i.status==="Intake";}).length;}},
+    {view:"insights", icon:"chart", name:"Insights & reporting"},
+    {view:"system", icon:"cpu", name:"System intelligence"},
+    {view:"leadership", icon:"crown", name:"Leadership"}
+  ]},
+  {label:"About", items:[
+    {view:"about", icon:"info", name:"About this build"}
+  ]}
+];
+var currentView = "briefing";
+function navItemHtml(it){
+  var cnt = it.cnt ? '<span class="cnt'+(it.alert?" alert":"")+'">'+it.cnt()+'</span>' : "";
+  var btn = '<button type="button" class="nav-item'+(currentView===it.view?" active":"")+'" data-go="'+it.view+'">'+icon(it.icon)+'<span>'+esc(it.name)+'</span>'+cnt+'</button>';
+  if(!it.children) return btn;
+  var open = it.children.some(function(c){ return c.view===currentView || (c.children||[]).some(function(g){return g.view===currentView;}); });
+  return '<div class="nav-group'+(open?" open":"")+'"><div class="nav-row">'+btn
+    +'<button type="button" class="chev" data-chev aria-label="Expand '+esc(it.name)+'" aria-expanded="'+open+'">'+icon("chev")+'</button></div>'
+    +'<div class="nav-children">'+it.children.map(navItemHtml).join("")+'</div></div>';
+}
+function renderNav(){
+  document.getElementById("nav").innerHTML = NAV.map(function(sec){
+    return '<div class="nav-label">'+esc(sec.label)+'</div>' + sec.items.map(navItemHtml).join("");
+  }).join("");
+}
+function viewTitle(v){
+  var found = null;
+  (function walk(items){ items.forEach(function(it){ if(it.view===v) found=it.name; if(it.children) walk(it.children); }); })(
+    NAV.reduce(function(a,s){return a.concat(s.items);},[]));
+  return found || "Daily briefing";
+}
+
+/* ---------- views: front door ---------- */
+function vBriefing(){
+  var open = PRIORITIES.filter(function(p){return !p.done;}).length;
+  var done = PRIORITIES.length - open;
+  var week = RELEASES.filter(function(r){ return r.date>="2027-01-12" && r.date<="2027-01-21"; });
+  var checks = PRIORITIES.map(function(p){
+    return '<div class="check-item'+(p.done?" done":"")+'"><label><input type="checkbox" data-priority="'+p.id+'"'+(p.done?" checked":"")+'>'
+      +'<span><span class="t">'+esc(p.title)+'</span><span class="m" style="display:block">'+esc(p.meta)+'</span></span></label>'
+      +'<span class="pill grey plain">'+esc(p.tag)+'</span></div>';
+  }).join("");
+  var blockers = BLOCKERS.map(function(b){
+    return '<div class="rowline"><span class="grow"><span class="title">'+esc(b.title)+'</span><span class="meta" style="display:block">'+esc(b.impact)+'</span></span>'
+      +'<span class="end">'+personChip(b.owner)+'<span class="meta" style="display:block">waiting '+b.age+'</span></span></div>';
+  }).join("");
+  return head("Daily briefing · Tuesday, Jan 12, 2027","Good morning, Maya.",
+      "One front door for the whole company: what needs a decision today, which accounts are at risk, what ships this week, and where work is stuck. Every number below is drawn from the same fictional records the department and leadership views use.")
+    + '<div class="grid g-kpi">'
+    + kpi("Priorities open", '<span id="kpiOpen">'+open+'</span>', '<span id="kpiDone">'+done+' of '+PRIORITIES.length+' checked off</span>')
+    + kpi("At-risk accounts", AT_RISK.length, money(AT_RISK_MRR)+" MRR of "+money(TOTAL_MRR)+" key-book MRR")
+    + kpi("Support queue", SUPPORT.open+" open", SUPPORT.waitingFirst+" awaiting first response · median "+SUPPORT.medianFirst)
+    + kpi("Blocked projects", BLOCKED.length, "of "+PROJECTS.length+" active projects company-wide")
+    + '</div>'
+    + '<div class="grid g-main mt"><section class="card"><div class="card-head"><h2>Today\'s priorities</h2><span class="sub">Check one off and the counts update everywhere.</span><span class="right pill teal" id="priPill">'+open+' open</span></div>'
+    + checks + '</section>'
+    + '<section class="card"><div class="card-head"><h2>At-risk accounts</h2><span class="right"><button type="button" class="link-btn" data-go="health">Account Health →</button></span></div>'
+    + AT_RISK.map(accountRow).join("")
+    + '<p class="small mut" style="margin:12px 0 0">Health below 50. '+WATCH.length+' more accounts sit in Watch (50–69); '+HEALTHY.length+' are Healthy.</p></section></div>'
+    + '<div class="grid g-main mt"><section class="card"><div class="card-head"><h2>Blockers needing a nudge</h2><span class="sub">Oldest first</span></div>'+blockers+'</section>'
+    + '<section class="card"><div class="card-head"><h2>Next 10 days</h2><span class="right"><button type="button" class="link-btn" data-go="releases">Release Calendar →</button></span></div>'
+    + week.map(releaseRow).join("") + '</section></div>'
+    + '<section class="card mt"><div class="card-head"><h2>Department pulse</h2><span class="sub">Same figures each department sees in its own workspace</span></div>'
+    + '<div class="grid g-3">'
+    + deptCard("cxops","gear","#0a5f67","#e2f2f3","CX Operations","Taxonomy decision, health-score v2, automation intake.",'<span><b>'+IDEAS.filter(function(i){return i.status==="Intake";}).length+'</b> ideas in intake</span><span><b>'+FLEET_HOURS+' hrs/mo</b> automated</span>')
+    + deptCard("support","headset","#6a4fa3","#efeaf8","Customer Support","Queue, themes, and release-week readiness.",'<span><b>'+SUPPORT.open+'</b> open tickets</span><span><b>'+SUPPORT.csat+'</b> CSAT</span>')
+    + deptCard("keyaccounts","key","#2c7a4b","#e4f2e9","Key Accounts","16-account book, renewals, save plays.",'<span><b>'+money(TOTAL_MRR)+'</b> MRR</span><span><b>'+AT_RISK.length+'</b> at risk</span>')
+    + '</div></section>';
+}
+function vMy(){
+  var mine = TASKS.filter(function(t){return t.owner==="maya";});
+  var mentions = [
+    {from:"elena", text:"Can you join the Northgate value review Thursday? Your champion-departure playbook is exactly the script.", when:"8:12 AM", where:"Account Health"},
+    {from:"ben", text:"Health-score v2 preview is ready for your review before Feb 4. Two signals need your call.", when:"Yesterday", where:"System intelligence"},
+    {from:"rosa", text:"Leadership summary looks good. Add the Metro payment risk explicitly this week.", when:"Yesterday", where:"Leadership"}
+  ];
+  return head("My Workspace","Maya Patel — CX Operations Lead","Your priorities, mentions, and saved views. The personal layer sits on top of the same records everyone else sees, filtered to what you own or follow.")
+    + '<div class="grid g-kpi">'
+    + kpi("My open tasks", mine.length, mine.filter(function(t){return t.pri==="High";}).length+" high priority")
+    + kpi("Briefing priorities", PRIORITIES.filter(function(p){return !p.done;}).length+" open", "of "+PRIORITIES.length+" for today")
+    + kpi("Mentions", mentions.length, "2 need a reply")
+    + kpi("Accounts I follow", AT_RISK.length, "all at-risk accounts, any owner")
+    + '</div>'
+    + '<div class="grid g-main mt"><section class="card"><div class="card-head"><h2>My tasks</h2></div>'+mine.map(taskRow).join("")+'</section>'
+    + '<section class="card"><div class="card-head"><h2>Mentions</h2></div>'
+    + mentions.map(function(m){ return '<div class="rowline">'+avatar(m.from)+'<span class="grow"><span class="title">'+esc(person(m.from).name)+'</span> <span class="meta">· '+esc(m.where)+' · '+m.when+'</span><span class="meta" style="display:block;color:var(--ink)">'+esc(m.text)+'</span></span></div>'; }).join("")
+    + '<div class="card-head" style="margin-top:18px"><h2>Saved views</h2></div>'
+    + '<div class="rowline"><span class="grow"><span class="title">At-risk renewals before March</span><span class="meta" style="display:block">Account Health filter · 3 accounts · '+money(AT_RISK_MRR)+' MRR</span></span><button type="button" class="btn small" data-go="health">Open</button></div>'
+    + '<div class="rowline"><span class="grow"><span class="title">Automation ideas awaiting triage</span><span class="meta" style="display:block">Intake + Triage · '+IDEAS.filter(function(i){return i.status==="Intake"||i.status==="Triage";}).length+' ideas</span></span><button type="button" class="btn small" data-go="ideas">Open</button></div>'
+    + '<div class="rowline"><span class="grow"><span class="title">Blocked projects, all departments</span><span class="meta" style="display:block">'+BLOCKED.length+' projects need an unblock decision</span></span><button type="button" class="btn small" data-go="projects">Open</button></div>'
+    + '</section></div>'
+    + '<section class="card mt"><div class="card-head"><h2>Today at a glance</h2></div>'
+    + '<div class="rowline"><span class="end" style="text-align:left;min-width:86px"><b class="num">9:30 AM</b></span><span class="grow"><span class="title">CX Operations standup</span><span class="meta" style="display:block">Jordan, Ben · taxonomy decision is the agenda</span></span></div>'
+    + '<div class="rowline"><span class="end" style="text-align:left;min-width:86px"><b class="num">11:00 AM</b></span><span class="grow"><span class="title">Automation intake office hours</span><span class="meta" style="display:block">Open triage with Ben Carter</span></span></div>'
+    + '<div class="rowline"><span class="end" style="text-align:left;min-width:86px"><b class="num">2:00 PM</b></span><span class="grow"><span class="title">Apex seat reconciliation review</span><span class="meta" style="display:block">With Dana Kim, ahead of the Jan 20 renewal call</span></span></div>'
+    + '<div class="rowline"><span class="end" style="text-align:left;min-width:86px"><b class="num">4:00 PM</b></span><span class="grow"><span class="title">Weekly at-risk summary due to leadership</span><span class="meta" style="display:block">Drafted from Account Health; you review and send</span></span></div>'
+    + '</section>';
+}
+function vTeam(){
+  var team = PEOPLE.filter(function(p){return ["maya","jordan","ben","priya","elena"].indexOf(p.id)>-1;});
+  var rows = team.map(function(p){
+    var mine = TASKS.filter(function(t){return t.owner===p.id;});
+    var load = Math.min(100, 34 + mine.length*16 + (p.id==="priya"?18:0));
+    var cls = load>85?"red":(load>65?"amber":"green");
+    return '<div class="rowline">'+avatar(p.id)+'<span class="grow"><span class="title">'+esc(p.name)+'</span><span class="meta" style="display:block">'+esc(p.role)+' · '+mine.length+' open tasks</span>'
+      +'<span class="bar '+cls+'" style="display:block;margin-top:7px;max-width:320px"><i style="width:'+load+'%"></i></span></span>'
+      +'<span class="end"><b class="num">'+load+'%</b><span class="meta" style="display:block">capacity</span></span></div>';
+  }).join("");
+  return head("My Team","CX Operations & close partners","Workload, blockers, and capacity for the people Maya works with daily. Managers see the same view scoped to their own team.")
+    + '<div class="grid g-kpi">'
+    + kpi("People shown", team.length, "CX Operations plus Support and Key Accounts leads")
+    + kpi("Open tasks", TASKS.filter(function(t){return team.some(function(p){return p.id===t.owner;});}).length, "across the five people below")
+    + kpi("Blocked work", BLOCKED.length+" projects", "taxonomy + pricing page")
+    + kpi("Release this week", "Jan 14", "Dispatch Board 2.4")
+    + '</div>'
+    + '<div class="grid g-main mt"><section class="card"><div class="card-head"><h2>Workload & capacity</h2><span class="sub">Self-reported plus task load</span></div>'+rows+'</section>'
+    + '<section class="card"><div class="card-head"><h2>Team blockers</h2></div>'
+    + BLOCKERS.map(function(b){ return '<div class="rowline"><span class="grow"><span class="title">'+esc(b.title)+'</span><span class="meta" style="display:block">Waiting '+b.age+' · '+esc(b.impact)+'</span></span>'+avatar(b.owner)+'</div>'; }).join("")
+    + '<div class="callout teal" style="margin-top:14px"><h3>Capacity note</h3><p>Priya is above 85% through release week. The weekend-coverage pilot (Sam) is the relief valve; Maya owns the decision by Jan 19.</p></div>'
+    + '</section></div>';
+}
+</script>
+<script>
+"use strict";
+/* ---------- views: departments ---------- */
+function vCX(){
+  return head("Departments","Customer Experience","The umbrella view: CX Operations, Customer Support, and Key Accounts share one set of accounts, tickets, and health signals instead of three trackers.")
+    + '<div class="grid g-kpi">'
+    + kpi("Key-book MRR", money(TOTAL_MRR), ACCOUNTS.length+" accounts · "+AT_RISK.length+" at risk")
+    + kpi("CSAT (30 days)", SUPPORT.csat, "median first response "+SUPPORT.medianFirst)
+    + kpi("Open tickets", SUPPORT.open, SUPPORT.waitingFirst+" awaiting first response")
+    + kpi("Automation hours", FLEET_HOURS+" hrs/mo", "across "+FLEET.length+" live automations")
+    + '</div>'
+    + '<div class="grid g-3 mt">'
+    + deptCard("cxops","gear","#0a5f67","#e2f2f3","CX Operations","Processes, health scoring, automation intake, and the reporting backbone.",'<span><b>'+PROJECTS.filter(function(p){return p.dept==="CX Operations";}).length+'</b> projects</span><span><b>'+IDEAS.length+'</b> automation ideas</span>')
+    + deptCard("support","headset","#6a4fa3","#efeaf8","Customer Support","Queue health, ticket themes, macros, and release readiness.",'<span><b>'+SUPPORT.open+'</b> open</span><span><b>'+SUPPORT.medianResolve+'</b> median resolve</span>')
+    + deptCard("keyaccounts","key","#2c7a4b","#e4f2e9","Key Accounts","Renewals, value reviews, and save plays for the largest customers.",'<span><b>'+money(TOTAL_MRR)+'</b> MRR</span><span><b>'+HEALTHY.length+'/'+ACCOUNTS.length+'</b> healthy</span>')
+    + '</div>'
+    + '<section class="card mt"><div class="card-head"><h2>Shared priorities this week</h2></div>'
+    + TASKS.filter(function(t){return t.pri==="High";}).slice(0,6).map(taskRow).join("") + '</section>';
+}
+function vCXOps(){
+  var opsProjects = PROJECTS.filter(function(p){return p.dept==="CX Operations";});
+  var opsTasks = TASKS.filter(function(t){return t.dept==="CX Operations";});
+  return head("Departments · CX Operations","CX Operations","The systems team for Customer Experience: health scoring, shared processes, automation intake, and the reporting every other view depends on.")
+    + '<div class="grid g-kpi">'
+    + kpi("Active projects", opsProjects.length, opsProjects.filter(function(p){return p.status==="Blocked";}).length+" blocked on the taxonomy decision")
+    + kpi("Automation fleet", FLEET.length+" live", FLEET_HOURS+" hrs/mo saved (fictional)")
+    + kpi("Idea pipeline", IDEAS.length+" ideas", IDEA_HOURS+" hrs/mo potential if built")
+    + kpi("Health coverage", ACCOUNTS.length+" accounts", "recomputed nightly at 2:00 AM")
+    + '</div>'
+    + '<div class="callout amber mt"><h3>Decision needed: cancellation-reason taxonomy</h3><p>Jordan\'s draft v3 is in Processes &amp; documentation. Until it ships, Cancellations and Insights keep December\'s old categories, and the reason-tagger beta cannot leave beta. Maya owns the call in today\'s standup.</p></div>'
+    + '<div class="grid g-main mt"><section class="card"><div class="card-head"><h2>Projects</h2><span class="right"><button type="button" class="link-btn" data-go="projects">All projects →</button></span></div>'
+    + opsProjects.map(projectRow).join("") + '</section>'
+    + '<section class="card"><div class="card-head"><h2>Team</h2></div>'
+    + ["maya","jordan","ben"].map(function(id){ var p=person(id); var n=TASKS.filter(function(t){return t.owner===id;}).length;
+        return '<div class="rowline">'+avatar(id)+'<span class="grow"><span class="title">'+esc(p.name)+'</span><span class="meta" style="display:block">'+esc(p.role)+' · '+n+' open tasks</span></span></div>'; }).join("")
+    + '<div class="card-head" style="margin-top:16px"><h2>Operating principles</h2></div>'
+    + '<div class="rowline"><span class="grow"><span class="title">Draft, don\'t send</span><span class="meta" style="display:block">Automations prepare work; a person approves anything a customer or executive sees.</span></span></div>'
+    + '<div class="rowline"><span class="grow"><span class="title">One record, many views</span><span class="meta" style="display:block">An account is stored once; briefing, health, and leadership are views of it.</span></span></div>'
+    + '<div class="rowline"><span class="grow"><span class="title">Signals before tickets</span><span class="meta" style="display:block">Usage drops surface in Account Health before they become support volume.</span></span></div>'
+    + '</section></div>'
+    + '<section class="card mt"><div class="card-head"><h2>Open tasks</h2></div>'+opsTasks.map(taskRow).join("")+'</section>';
+}
+function vSupport(){
+  var themes = SUPPORT.themes.map(function(t){
+    var pct = Math.round(t.count/SUPPORT.themes[0].count*100);
+    return '<div class="rowline"><span class="grow"><span class="title">'+esc(t.theme)+'</span><span class="meta" style="display:block">'+esc(t.trend)+' · owner '+esc(person(t.owner).name)+'</span>'
+      +'<span class="bar blue" style="display:block;margin-top:7px;max-width:340px"><i style="width:'+pct+'%"></i></span></span>'
+      +'<span class="end"><b class="num">'+t.count+'</b><span class="meta" style="display:block">tickets / 30d</span></span></div>';
+  }).join("");
+  return head("Departments · Customer Support","Customer Support","Queue health and ticket themes, with release-week readiness for Dispatch Board 2.4 front and center.")
+    + '<div class="grid g-kpi">'
+    + kpi("Open tickets", SUPPORT.open, SUPPORT.waitingFirst+" awaiting first response")
+    + kpi("Median first response", SUPPORT.medianFirst, '<span class="delta up">▼ 6 min</span> vs December')
+    + kpi("Median resolution", SUPPORT.medianResolve, '<span class="delta flat">flat</span> vs December')
+    + kpi("CSAT", SUPPORT.csat, "rolling 30 days, fictional")
+    + '</div>'
+    + '<div class="grid g-main mt"><section class="card"><div class="card-head"><h2>Top ticket themes</h2><span class="sub">Last 30 days</span></div>'+themes+'</section>'
+    + '<section class="card"><div class="card-head"><h2>Release-week readiness</h2></div>'
+    + '<div class="rowline"><span class="grow"><span class="title">Macros updated for 2.4</span><span class="meta" style="display:block">Priya auditing against final changes today</span></span>'+statusPill("In progress")+'</div>'
+    + '<div class="rowline"><span class="grow"><span class="title">Help articles drafted</span><span class="meta" style="display:block">Drag-to-reschedule and capacity warnings</span></span>'+statusPill("Live")+'</div>'
+    + '<div class="rowline"><span class="grow"><span class="title">Macro suggester accuracy</span><span class="meta" style="display:block">96.4% success; dipped on 2.4 beta wording — see System intelligence</span></span>'+statusPill("Watch")+'</div>'
+    + '<div class="card-head" style="margin-top:16px"><h2>People</h2></div>'
+    + ["priya","sam"].map(function(id){ var p=person(id); return '<div class="rowline">'+avatar(id)+'<span class="grow"><span class="title">'+esc(p.name)+'</span><span class="meta" style="display:block">'+esc(p.role)+'</span></span></div>'; }).join("")
+    + '<p class="small mut">Weekend-coverage pilot starts Feb 1 to cover storm-season spikes.</p>'
+    + '</section></div>';
+}
+function accountToolbar(prefix){
+  return '<div class="toolbar"><label class="search">'+icon("search")+'<input type="search" id="'+prefix+'Q" placeholder="Search accounts, trades, owners…" aria-label="Search accounts"></label>'
+    + '<select id="'+prefix+'Status" aria-label="Filter by status"><option value="">All statuses</option><option>At risk</option><option>Watch</option><option>Healthy</option></select>'
+    + '<select id="'+prefix+'Sort" aria-label="Sort accounts"><option value="health">Sort: lowest health</option><option value="mrr">Sort: highest MRR</option><option value="renewal">Sort: name</option></select></div>';
+}
+function accountListHtml(list){
+  if(!list.length) return '<div class="empty">No accounts match that search. Try a trade, an owner, or clear the status filter.</div>';
+  return list.map(accountRow).join("");
+}
+function filterAccounts(prefix){
+  var q = (document.getElementById(prefix+"Q").value||"").toLowerCase();
+  var st = document.getElementById(prefix+"Status").value;
+  var sort = document.getElementById(prefix+"Sort").value;
+  var list = ACCOUNTS.filter(function(a){
+    var hay = (a.name+" "+a.trade+" "+person(a.owner).name).toLowerCase();
+    return hay.indexOf(q)>-1 && (!st || acctStatus(a)===st);
+  });
+  if(sort==="health") list.sort(function(x,y){return x.health-y.health;});
+  if(sort==="mrr") list.sort(function(x,y){return y.mrr-x.mrr;});
+  if(sort==="renewal") list.sort(function(x,y){return x.name.localeCompare(y.name);});
+  document.getElementById(prefix+"List").innerHTML = accountListHtml(list);
+  var c = document.getElementById(prefix+"Count");
+  if(c) c.textContent = list.length+" of "+ACCOUNTS.length+" accounts · "+money(sum(list,function(a){return a.mrr;}))+" MRR shown";
+}
+function vKeyAccounts(){
+  var sorted = ACCOUNTS.slice().sort(function(x,y){return x.health-y.health;});
+  return head("Departments · Key Accounts","Key Accounts","The 16-account key book owned by Elena Ruiz and Marcus Bell. Search or filter the book; open any account for its signal, next step, and renewal context.")
+    + '<div class="grid g-kpi">'
+    + kpi("Book MRR", money(TOTAL_MRR), ACCOUNTS.length+" accounts · "+sum(ACCOUNTS,function(a){return a.seats;})+" seats")
+    + kpi("At risk", AT_RISK.length+" accounts", money(AT_RISK_MRR)+" MRR needs a save play")
+    + kpi("Watch", WATCH.length+" accounts", money(sum(WATCH,function(a){return a.mrr;}))+" MRR")
+    + kpi("Healthy", HEALTHY.length+" accounts", money(sum(HEALTHY,function(a){return a.mrr;}))+" MRR")
+    + '</div>'
+    + '<div class="grid g-2 mt">'
+    + deptCard("person-elena","user","#2c7a4b","#e4f2e9","Elena Ruiz's workspace","8 accounts, including all three at-risk renewals before March.",'<span><b>'+money(sum(ACCOUNTS.filter(function(a){return a.owner==="elena";}),function(a){return a.mrr;}))+'</b> MRR</span><span><b>'+ACCOUNTS.filter(function(a){return a.owner==="elena"&&a.health<50;}).length+'</b> at risk</span>')
+    + deptCard("person-marcus","user","#bc3a34","#fbe9e7","Marcus Bell's workspace","8 accounts; Metro payment recovery and Summit activation are the watch items.",'<span><b>'+money(sum(ACCOUNTS.filter(function(a){return a.owner==="marcus";}),function(a){return a.mrr;}))+'</b> MRR</span><span><b>'+ACCOUNTS.filter(function(a){return a.owner==="marcus"&&a.health<70;}).length+'</b> watch or worse</span>')
+    + '</div>'
+    + '<section class="card mt"><div class="card-head"><h2>The book</h2><span class="sub" id="kaCount"></span></div>'
+    + accountToolbar("ka") + '<div id="kaList">'+accountListHtml(sorted)+'</div></section>';
+}
+function vBilling(){
+  var due = [
+    {acct:"metro", item:"Card expired — second failed attempt", amount:685, when:"Grace ends Feb 14", status:"High"},
+    {acct:"apex", item:"Seat-count dispute: 64 billed vs 58 active", amount:3120, when:"Reconcile by Jan 14", status:"Medium"},
+    {acct:"summit", item:"Two inactive locations still on plan", amount:2260, when:"Activation plan Friday", status:"Medium"},
+    {acct:"harbor", item:"Expansion quote: 8 seats", amount:365, when:"Awaiting signature", status:"Low"}
+  ];
+  return head("Departments · Billing Operations","Billing Operations","Collections, seat reconciliation, and payment recovery. Billing signals feed Account Health, so a failed card and a usage drop show up as one story.")
+    + '<div class="grid g-kpi">'
+    + kpi("Failed payments", "4 accounts", "$1,940 MRR in recovery (fictional)")
+    + kpi("Involuntary churn risk", money(685), "Metro Garage Doors, Feb 14")
+    + kpi("Seat audits open", "2", "Apex and Summit")
+    + kpi("Recovery automation", "11 hrs/mo", "call list built every morning")
+    + '</div>'
+    + '<section class="card mt"><div class="card-head"><h2>Needs attention</h2><span class="sub">Owner: Dana Kim</span></div>'
+    + due.map(function(d){ var a=account(d.acct);
+        return '<button type="button" class="rowline" data-account="'+a.id+'"><span class="grow"><span class="title">'+esc(a.name)+'</span><span class="meta" style="display:block">'+esc(d.item)+' · '+esc(d.when)+'</span></span>'
+        +'<span class="end"><b class="num">'+money(d.amount)+'</b><span class="meta" style="display:block">MRR</span></span>'+statusPill(d.status)+'</button>'; }).join("")
+    + '</section>'
+    + '<div class="grid g-2 mt"><section class="card"><div class="card-head"><h2>Failed-payment recovery</h2></div>'
+    + '<p class="mut" style="margin:0 0 10px">The sequence Dana runs: friendly reminder, owner call list sorted by MRR and days overdue, then a grace-period notice. Every customer-facing step is sent by a person; the automation only builds the list.</p>'
+    + projectRow(PROJECTS[4]) + '</section>'
+    + '<section class="card"><div class="card-head"><h2>Coming up</h2></div>'
+    + RELEASES.filter(function(r){return r.owner==="dana";}).map(releaseRow).join("")
+    + '<div class="rowline"><span class="grow"><span class="title">Q1 seat-audit sweep</span><span class="meta" style="display:block">All accounts over 40 seats, before spring renewals</span></span>'+statusPill("Scheduled")+'</div>'
+    + '</section></div>';
+}
+function vGrowth(){
+  return head("Departments · Growth","Growth","Solutions, Onboarding, and the Web Team: how new customers get value fast and how the market hears about it.")
+    + '<div class="grid g-kpi">'
+    + kpi("Onboardings active", "6", "SolarNest and Cascade are the named watch items")
+    + kpi("Median time to go-live", "19 days", '<span class="delta up">▼ 3 days</span> vs Q4 (fictional)')
+    + kpi("Campaign launch", "Feb 3", "pricing page blocked on legal review")
+    + kpi("Solutions scopes open", "3", "including Stonebridge reporting workaround")
+    + '</div>'
+    + '<div class="grid g-3 mt">'
+    + deptCard("solutions","compass","#3d7a8c","#e2f2f3","Solutions","Pre-sale scoping and workaround design for complex accounts.",'<span><b>Theo Grant</b> lead</span><span><b>3</b> scopes open</span>')
+    + deptCard("onboarding","flag","#c25e7c","#fbe9e7","Onboarding","Roster imports, go-live sessions, seasonal-crew fast lane.",'<span><b>6</b> active</span><span><b>19 days</b> median go-live</span>')
+    + deptCard("web","globe","#4a4fa3","#efeaf8","Web Team","Site, campaign pages, help center, release notes.",'<span><b>1</b> page blocked</span><span><b>Jan 21</b> mobile 5.1 notes</span>')
+    + '</div>'
+    + '<section class="card mt"><div class="card-head"><h2>Growth projects</h2></div>'
+    + PROJECTS.filter(function(p){return p.dept==="Growth";}).map(projectRow).join("") + '</section>';
+}
+function vSolutions(){
+  return head("Growth · Solutions","Solutions","Theo Grant scopes the deals and workarounds that do not fit the standard playbook, then hands clean requirements to CX Operations.")
+    + '<div class="grid g-2"><section class="card"><div class="card-head"><h2>Open scopes</h2></div>'
+    + '<div class="rowline"><span class="grow"><span class="title">Stonebridge reporting workaround</span><span class="meta" style="display:block">Custom exports for two project managers; due Jan 17</span></span>'+statusPill("In progress")+'</div>'
+    + '<div class="rowline"><span class="grow"><span class="title">Summit multi-location rollout plan</span><span class="meta" style="display:block">Activation sequence for the two dormant locations</span></span>'+statusPill("In progress")+'</div>'
+    + '<div class="rowline"><span class="grow"><span class="title">Quoting templates: trade library review</span><span class="meta" style="display:block">Plumbing, HVAC, roofing templates ship Feb 11</span></span>'+statusPill("Scheduled")+'</div>'
+    + '</section><section class="card"><div class="card-head"><h2>How scoping works</h2></div>'
+    + '<p class="mut" style="margin:0">Every scope states the customer problem, what the product already does, the workaround if any, and what would need to be built. Scopes that need product work become Projects &amp; requests, not side promises.</p>'
+    + '<div class="rowline" style="margin-top:8px">'+avatar("theo")+'<span class="grow"><span class="title">Theo Grant</span><span class="meta" style="display:block">Solutions Lead</span></span></div>'
+    + '</section></div>';
+}
+function vOnboarding(){
+  var rows = [
+    {acct:"cascade", stage:"Invoicing go-live Friday", owner:"caleb", pct:78},
+    {acct:"solarnest", stage:"Stalled: roster import", owner:"nina", pct:35},
+    {acct:"summit", stage:"Two locations not activated", owner:"nina", pct:55},
+    {acct:"harbor", stage:"Second branch expansion", owner:"caleb", pct:90}
+  ];
+  return head("Growth · Onboarding","Onboarding","Nina Brooks and Caleb Ortiz get new crews live. Stalls surface here and in the Daily briefing, not in a spreadsheet.")
+    + '<div class="grid g-kpi">'
+    + kpi("Active onboardings", "6", "4 named below plus 2 standard")
+    + kpi("Median go-live", "19 days", "target 14 by end of Q1")
+    + kpi("Stalled", "1", "SolarNest roster file, 4 days")
+    + kpi("Spring fast lane", "Feb 13", "seasonal-crew checklist project")
+    + '</div>'
+    + '<section class="card mt"><div class="card-head"><h2>Named onboardings</h2></div>'
+    + rows.map(function(r){ var a=account(r.acct);
+        return '<button type="button" class="rowline" data-account="'+a.id+'"><span class="grow"><span class="title">'+esc(a.name)+'</span><span class="meta" style="display:block">'+esc(r.stage)+' · '+esc(person(r.owner).name)+'</span>'
+        +'<span class="bar" style="display:block;margin-top:7px;max-width:320px"><i style="width:'+r.pct+'%"></i></span></span><b class="num">'+r.pct+'%</b></button>'; }).join("")
+    + '</section>'
+    + '<div class="grid g-2 mt">'
+    + deptCard("person-nina","user","#c25e7c","#fbe9e7","Nina Brooks","SolarNest import workshop Wednesday; Summit activation plan.",'<span><b>3</b> accounts</span>')
+    + deptCard("person-caleb","user","#5b7a2c","#e4f2e9","Caleb Ortiz","Cascade invoicing go-live; seasonal checklist update.",'<span><b>3</b> accounts</span>')
+    + '</div>';
+}
+function vWeb(){
+  return head("Growth · Web Team","Web Team","Iris Chen and Owen Murphy own the site, campaign pages, help center, and release-note publishing.")
+    + '<div class="grid g-kpi">'
+    + kpi("Campaign page", "Blocked", "legal review, 3 days")
+    + kpi("Release notes due", "Jan 14 + 21", "Dispatch 2.4 and Mobile 5.1")
+    + kpi("Help articles", "42 current", "6 updated for 2.4")
+    + kpi("Site conversion", "3.8%", "demo requests, fictional")
+    + '</div>'
+    + '<section class="card mt"><div class="card-head"><h2>Work queue</h2></div>'
+    + TASKS.filter(function(t){return t.owner==="iris"||t.owner==="owen";}).map(taskRow).join("")
+    + projectRow(PROJECTS[6])
+    + '</section>'
+    + '<div class="grid g-2 mt">'
+    + deptCard("person-iris","user","#4a4fa3","#efeaf8","Iris Chen","Web Team Lead. Release calendar sync and pricing-page claims.",'<span><b>Lead</b></span>')
+    + deptCard("person-owen","user","#7a5a2c","#fbf0da","Owen Murphy","Campaign landing page build, help-center updates.",'<span><b>1</b> blocked item</span>')
+    + '</div>';
+}
+function vPerson(id){
+  var p = person(id);
+  var mine = TASKS.filter(function(t){return t.owner===id;});
+  var myAccts = ACCOUNTS.filter(function(a){return a.owner===id;});
+  var myProjects = PROJECTS.filter(function(pr){return pr.owner===id;});
+  var focus = {
+    elena:"Three renewals before March, all needing save or value-review work. Northgate is the priority this week.",
+    marcus:"Metro payment recovery and the Summit activation plan are the two items that move his book this month.",
+    nina:"SolarNest import workshop Wednesday is the unblock that matters most.",
+    caleb:"Cascade invoicing go-live Friday, then the seasonal-crew checklist.",
+    iris:"Pricing-page legal review and two sets of release notes in eight days.",
+    owen:"Campaign landing page build is ready the moment legal clears the claims."
+  }[id] || "Focused on this week's priorities.";
+  var html = head(p.dept+" · Personal workspace", p.name+" — "+p.role, esc(focus));
+  html += '<div class="grid g-kpi">'
+    + kpi("Open tasks", mine.length, mine.filter(function(t){return t.pri==="High";}).length+" high priority")
+    + (myAccts.length ? kpi("Accounts owned", myAccts.length, money(sum(myAccts,function(a){return a.mrr;}))+" MRR") : kpi("Projects owned", myProjects.length, "see below"))
+    + (myAccts.length ? kpi("At risk / Watch", myAccts.filter(function(a){return a.health<70;}).length, "of "+myAccts.length+" accounts") : kpi("Department", esc(p.dept), esc(p.role)))
+    + kpi("This week", mine.length?esc(mine[0].due):"—", mine.length?"next due date":"no tasks due")
+    + '</div>';
+  if(myAccts.length){
+    html += '<section class="card mt"><div class="card-head"><h2>'+esc(p.name.split(" ")[0])+'\'s book</h2><span class="sub">Lowest health first — open any account for detail</span></div>'
+      + myAccts.slice().sort(function(x,y){return x.health-y.health;}).map(accountRow).join("") + '</section>';
+  }
+  html += '<div class="grid g-main mt"><section class="card"><div class="card-head"><h2>Tasks</h2></div>'
+    + (mine.length?mine.map(taskRow).join(""):'<div class="empty">No open tasks in the demo dataset.</div>') + '</section>'
+    + '<section class="card"><div class="card-head"><h2>Projects</h2></div>'
+    + (myProjects.length?myProjects.map(projectRow).join(""):'<p class="mut" style="margin:0">No owned projects right now; contributing to department work above.</p>')
+    + '<div class="card-head" style="margin-top:16px"><h2>Working agreements</h2></div>'
+    + '<p class="mut" style="margin:0">Personal workspaces show the same records as department views, filtered to one owner. Nothing here is a private copy that can drift out of date.</p>'
+    + '</section></div>';
+  return html;
+}
+</script>
+<script>
+"use strict";
+/* ---------- views: shared operations ---------- */
+function vCancellations(){
+  var savedMrr = 4210;
+  return head("Shared operations","Cancellations","One shared save pipeline instead of five department trackers. Reasons use the shared taxonomy, so Insights can report churn honestly.")
+    + '<div class="grid g-kpi">'
+    + kpi("In save pipeline", CANCELLATIONS.length+" accounts", money(sum(CANCELLATIONS,function(c){return account(c.acct).mrr;}))+" MRR exposed")
+    + kpi("Saved last 90 days", "7 accounts", money(savedMrr)+" MRR retained (fictional)")
+    + kpi("Top reason", "Low adoption", "ahead of price and champion departure")
+    + kpi("Taxonomy", "Draft v3", "decision needed this week")
+    + '</div>'
+    + '<section class="card mt"><div class="card-head"><h2>Save pipeline</h2><span class="sub">Open an account for the full signal</span></div>'
+    + CANCELLATIONS.map(function(c){ var a=account(c.acct);
+        return '<button type="button" class="rowline" data-account="'+a.id+'"><span class="grow"><span class="title">'+esc(a.name)+'</span>'
+        +'<span class="meta" style="display:block">Reason: '+esc(c.reason)+'</span>'
+        +'<span class="meta" style="display:block;color:var(--ink)">Save play: '+esc(c.save)+'</span></span>'
+        + healthBar(a)
+        + '<span class="end"><b class="num">'+money(a.mrr)+'</b><span class="meta" style="display:block">MRR · renews '+a.renewal+'</span></span>'
+        + '<span class="pill amber">'+esc(c.stage)+'</span></button>'; }).join("")
+    + '</section>'
+    + '<div class="callout teal mt"><h3>How a cancellation flows</h3><p>Notice or risk signal → reason coded from the shared taxonomy → save play with a named owner → outcome recorded on the account. The reason tagger automation only suggests codes; a person confirms every one.</p></div>';
+}
+function vHealth(){
+  var sorted = ACCOUNTS.slice().sort(function(x,y){return x.health-y.health;});
+  var dist = [
+    {label:"At risk (<50)", n:AT_RISK.length, cls:"red", mrr:AT_RISK_MRR},
+    {label:"Watch (50–69)", n:WATCH.length, cls:"amber", mrr:sum(WATCH,function(a){return a.mrr;})},
+    {label:"Healthy (70+)", n:HEALTHY.length, cls:"green", mrr:sum(HEALTHY,function(a){return a.mrr;})}
+  ];
+  return head("Shared operations","Account Health","Health scores blend usage, support volume, billing status, and engagement. The same score drives the briefing, Key Accounts, and the leadership summary.")
+    + '<div class="grid g-kpi">'
+    + kpi("Average health", Math.round(sum(ACCOUNTS,function(a){return a.health;})/ACCOUNTS.length), "across "+ACCOUNTS.length+" key accounts")
+    + kpi("At risk", AT_RISK.length, money(AT_RISK_MRR)+" MRR · renewals Feb 9–18")
+    + kpi("Watch", WATCH.length, money(sum(WATCH,function(a){return a.mrr;}))+" MRR")
+    + kpi("Signals recomputed", "Nightly 2 AM", "health-score v2 preview Feb 4")
+    + '</div>'
+    + '<section class="card mt"><div class="card-head"><h2>Distribution</h2></div>'
+    + dist.map(function(d){ var pct=Math.round(d.n/ACCOUNTS.length*100);
+        return '<div class="rowline"><span class="grow"><span class="title">'+d.label+'</span><span class="bar '+d.cls+'" style="display:block;margin-top:7px;max-width:420px"><i style="width:'+pct+'%"></i></span></span>'
+        +'<span class="end"><b class="num">'+d.n+' accounts</b><span class="meta" style="display:block">'+money(d.mrr)+' MRR · '+pct+'%</span></span></div>'; }).join("")
+    + '<p class="small mut" style="margin:12px 0 0">What moves a score: crew usage trend, ticket volume, failed payments, champion changes, and module adoption. A score never emails a customer on its own; it creates a task for the owner.</p></section>'
+    + '<section class="card mt"><div class="card-head"><h2>All accounts</h2><span class="sub" id="ahCount"></span></div>'
+    + accountToolbar("ah") + '<div id="ahList">'+accountListHtml(sorted)+'</div></section>';
+}
+function vTrust(){
+  var open = TRUST.filter(function(t){return t.status!=="Verified with customer";});
+  return head("Shared operations","Trust & Safety Monitor","Flagged accounts and abuse signals, reviewed by two people before any action. Automation flags; humans decide.")
+    + '<div class="grid g-kpi">'
+    + kpi("Open flags", open.length, "oldest waiting 26 hours")
+    + kpi("High severity", TRUST.filter(function(t){return t.sev==="High";}).length, "seat-addition spike under review")
+    + kpi("Awaiting 2nd reviewer", TRUST.filter(function(t){return t.status.indexOf("second")>-1;}).length, "two-reviewer rule")
+    + kpi("Auto-actions taken", "0", "by design — flags only")
+    + '</div>'
+    + '<section class="card mt"><div class="card-head"><h2>Review queue</h2></div>'
+    + TRUST.map(function(t){
+        return '<div class="rowline"><span class="grow"><span class="title">'+esc(t.title)+'</span><span class="meta" style="display:block">'+esc(t.note)+'</span></span>'
+        + personChip(t.owner)
+        + '<span class="end"><span class="small mut">age '+t.age+'</span><span class="meta" style="display:block">'+esc(t.status)+'</span></span>'
+        + statusPill(t.sev) + '</div>'; }).join("")
+    + '</section>'
+    + '<div class="callout teal mt"><h3>Review standard</h3><p>Every flag carries its evidence, a named reviewer, and a second reviewer for anything that restricts an account. Customers get a plain-language explanation and an appeal path. The full standard lives in Processes &amp; documentation.</p></div>';
+}
+var calMonth = {y:2027, m:0}; /* January 2027 */
+function vReleases(){
+  var first = new Date(calMonth.y, calMonth.m, 1);
+  var monthName = first.toLocaleDateString("en-US",{month:"long", year:"numeric"});
+  var startDow = (first.getDay()+6)%7; /* Monday-first */
+  var daysIn = new Date(calMonth.y, calMonth.m+1, 0).getDate();
+  var cells = ["Mon","Tue","Wed","Thu","Fri","Sat","Sun"].map(function(d){return '<div class="cal-dow">'+d+'</div>';}).join("");
+  for(var i=0;i<startDow;i++) cells += '<div class="cal-day out"></div>';
+  for(var d=1; d<=daysIn; d++){
+    var iso = calMonth.y+"-"+String(calMonth.m+1).padStart(2,"0")+"-"+String(d).padStart(2,"0");
+    var evs = RELEASES.filter(function(r){return r.date===iso;});
+    var isToday = iso==="2027-01-12";
+    cells += '<div class="cal-day'+(isToday?" today":"")+'"><span class="dnum">'+d+'</span>'
+      + evs.map(function(r){ var cls = r.type==="Release"?"release":(r.risk==="High"?"risk":"");
+          return '<div class="cal-ev '+cls+'" title="'+esc(r.title)+'">'+esc(r.title)+'</div>'; }).join("")
+      + '</div>';
+  }
+  var monthReleases = RELEASES.filter(function(r){
+    var dt = new Date(r.date+"T12:00:00"); return dt.getFullYear()===calMonth.y && dt.getMonth()===calMonth.m;
+  });
+  return head("Shared operations","Release Calendar","Releases, customer milestones, and internal previews on one calendar, so Support, Billing, and Key Accounts plan around the same dates.")
+    + '<section class="card"><div class="cal-head"><h2>'+monthName+'</h2>'
+    + '<span class="right" style="margin-left:auto;display:flex;gap:8px">'
+    + '<button type="button" class="btn small" data-cal="-1" aria-label="Previous month">← Prev</button>'
+    + '<button type="button" class="btn small" data-cal="0">January</button>'
+    + '<button type="button" class="btn small" data-cal="1" aria-label="Next month">Next →</button></span></div>'
+    + '<div class="cal-grid">'+cells+'</div>'
+    + '<div class="legend" style="margin-top:12px"><span><i style="background:#bfe0e2"></i>Release</span><span><i style="background:#c9d9ec"></i>Customer milestone</span><span><i style="background:#ecd9ac"></i>High-risk date</span><span>Jan 12 is the demo “today”.</span></div>'
+    + '</section>'
+    + '<section class="card mt"><div class="card-head"><h2>'+monthName+' in detail</h2></div>'
+    + (monthReleases.length?monthReleases.map(releaseRow).join(""):'<div class="empty">Nothing scheduled this month in the demo dataset. Try January or February 2027.</div>')
+    + '</section>';
+}
+function vDocs(){
+  return head("Shared operations","Processes & documentation","The playbooks behind the workspace. Each doc has an owner and a review status, so stale guidance is visible instead of silently wrong.")
+    + '<div class="grid g-kpi">'
+    + kpi("Documents", DOCS.length, "across 5 departments")
+    + kpi("Current", DOCS.filter(function(d){return d.status==="Current";}).length, "reviewed within 30 days")
+    + kpi("In review", DOCS.filter(function(d){return d.status==="In review";}).length, "taxonomy + health signals")
+    + kpi("Needs update", DOCS.filter(function(d){return d.status==="Needs update";}).length, "seasonal onboarding checklist")
+    + '</div>'
+    + '<section class="card mt"><div class="card-head"><h2>Library</h2></div>'
+    + '<div class="toolbar"><label class="search">'+icon("search")+'<input type="search" id="docQ" placeholder="Search documents, owners, departments…" aria-label="Search documents"></label></div>'
+    + '<div id="docList">'+docListHtml(DOCS)+'</div></section>';
+}
+function docListHtml(list){
+  if(!list.length) return '<div class="empty">No documents match that search.</div>';
+  return list.map(function(d){
+    return '<div class="rowline"><span class="grow"><span class="title">'+esc(d.title)+'</span><span class="meta" style="display:block">'+esc(d.note)+'</span></span>'
+      + '<span class="end"><span class="small mut">'+esc(d.dept)+'</span><span class="meta" style="display:block">'+esc(person(d.owner).name)+' · updated '+d.updated+'</span></span>'
+      + statusPill(d.status) + '</div>';
+  }).join("");
+}
+
+/* ---------- views: company ---------- */
+function vProjects(){
+  return head("Company","Projects & requests","Every cross-functional project in one pipeline, with owners, progress, and blockers visible to all departments.")
+    + '<div class="grid g-kpi">'
+    + kpi("Active projects", PROJECTS.length, "across "+new Set(PROJECTS.map(function(p){return p.dept;})).size+" departments")
+    + kpi("Blocked", BLOCKED.length, "taxonomy decision + legal review")
+    + kpi("In progress", PROJECTS.filter(function(p){return p.status==="In progress";}).length, "average "+Math.round(sum(PROJECTS,function(p){return p.progress;})/PROJECTS.length)+"% complete")
+    + kpi("Due in January", PROJECTS.filter(function(p){return p.due.indexOf("Jan")===0;}).length, "of "+PROJECTS.length+" projects")
+    + '</div>'
+    + '<section class="card mt"><div class="card-head"><h2>Pipeline</h2><span class="sub" id="prCount"></span></div>'
+    + '<div class="toolbar"><label class="search">'+icon("search")+'<input type="search" id="prQ" placeholder="Search projects, owners…" aria-label="Search projects"></label>'
+    + '<select id="prDept" aria-label="Filter by department"><option value="">All departments</option>'
+    + Array.from(new Set(PROJECTS.map(function(p){return p.dept;}))).map(function(d){return '<option>'+esc(d)+'</option>';}).join("")
+    + '</select><select id="prStatus" aria-label="Filter by status"><option value="">All statuses</option><option>In progress</option><option>Blocked</option><option>Not started</option></select></div>'
+    + '<div id="prList">'+PROJECTS.map(projectRow).join("")+'</div></section>';
+}
+function filterProjects(){
+  var q=(document.getElementById("prQ").value||"").toLowerCase();
+  var dept=document.getElementById("prDept").value;
+  var st=document.getElementById("prStatus").value;
+  var list=PROJECTS.filter(function(p){
+    return (p.name+" "+person(p.owner).name).toLowerCase().indexOf(q)>-1
+      && (!dept||p.dept===dept) && (!st||p.status===st);
+  });
+  document.getElementById("prList").innerHTML = list.length?list.map(projectRow).join(""):'<div class="empty">No projects match. Clear a filter to see the full pipeline.</div>';
+  document.getElementById("prCount").textContent = list.length+" of "+PROJECTS.length+" projects";
+}
+var voted = {};
+function ideaRow(i){
+  var stages=["Intake","Triage","Scoped","Building","Live"];
+  var idx=stages.indexOf(i.status);
+  return '<div class="rowline" style="align-items:flex-start">'
+    + '<span class="end" style="text-align:center;min-width:52px"><b class="num" style="font-size:17px">'+i.votes+'</b><span class="meta" style="display:block">votes</span>'
+    + '<button type="button" class="btn small" data-vote="'+i.id+'" '+(voted[i.id]?"disabled":"")+' aria-label="Vote for '+esc(i.title)+'">'+(voted[i.id]?"Voted ✓":"Vote")+'</button></span>'
+    + '<span class="grow"><span class="title">'+esc(i.title)+'</span>'
+    + '<span class="meta" style="display:block">'+esc(i.dept)+' · suggested by '+esc(person(i.by).name)+' · est. '+i.hours+' hrs/mo saved · effort '+i.effort+'</span>'
+    + '<span class="meta" style="display:block;color:var(--ink);margin-top:3px">'+esc(i.note)+'</span>'
+    + '<span class="bar" style="display:block;margin-top:9px;max-width:300px"><i style="width:'+Math.round((idx+1)/stages.length*100)+'%"></i></span>'
+    + '<span class="meta" style="display:block;margin-top:4px">'+stages.join(" → ")+'</span></span>'
+    + '<span class="end">'+statusPill(i.status)
+    + (i.status!=="Live" ? '<span style="display:block;margin-top:8px"><button type="button" class="btn small primary" data-advance="'+i.id+'">Advance to '+stages[idx+1]+'</button></span>' : '<span class="meta" style="display:block;margin-top:8px">In the fleet</span>')
+    + '</span></div>';
+}
+function vIdeas(){
+  var stages=["Intake","Triage","Scoped","Building","Live"];
+  return head("Company","Automation ideas","Intake pipeline for automation: anyone can suggest, the team votes, CX Operations triages weekly. Try voting or advancing an idea — counts update in place.")
+    + '<div class="grid g-kpi" id="ideaKpis">'+ideaKpis()+'</div>'
+    + '<section class="card mt"><div class="card-head"><h2>Pipeline</h2><span class="sub">Sorted by votes</span></div><div id="ideaList">'
+    + IDEAS.slice().sort(function(x,y){return y.votes-x.votes;}).map(ideaRow).join("")
+    + '</div></section>'
+    + '<div class="callout teal mt"><h3>The guardrail on every idea</h3><p>Automations draft, flag, and prepare. A person approves anything a customer or executive sees, and nothing merges, deletes, or sends on its own. Ideas that cannot state their human checkpoint do not leave Triage.</p></div>';
+}
+function ideaKpis(){
+  return kpi("Ideas in pipeline", IDEAS.length, IDEAS.filter(function(i){return i.status==="Intake";}).length+" awaiting triage")
+    + kpi("Potential savings", IDEA_HOURS+" hrs/mo", "if every open idea ships (fictional estimate)")
+    + kpi("Already live", IDEAS.filter(function(i){return i.status==="Live";}).length, "see System intelligence for fleet health")
+    + kpi("Total votes", sum(IDEAS,function(i){return i.votes;}), "across all departments");
+}
+function barChart(data, key, color, fmt){
+  var max = Math.max.apply(null, data.map(function(d){return d[key];}));
+  var w=560, h=190, base=158, bw=52, gap=(w-40)/data.length;
+  var bars = data.map(function(d,i){
+    var bh = Math.round(d[key]/max*(base-34));
+    var x = 24 + i*gap + (gap-bw)/2, y = base-bh;
+    return '<rect x="'+x+'" y="'+y+'" width="'+bw+'" height="'+bh+'" rx="6" fill="'+color+'"></rect>'
+      + '<text x="'+(x+bw/2)+'" y="'+(y-7)+'" text-anchor="middle" font-size="12" font-weight="600" fill="#17242e">'+fmt(d[key])+'</text>'
+      + '<text x="'+(x+bw/2)+'" y="'+(base+20)+'" text-anchor="middle" font-size="12" fill="#5d6f7c">'+d.m+'</text>';
+  }).join("");
+  return '<svg viewBox="0 0 '+w+' '+h+'" width="100%" role="img" aria-label="Bar chart" style="max-width:560px;display:block">'
+    + '<line x1="14" y1="'+base+'" x2="'+(w-10)+'" y2="'+base+'" stroke="#dce5ea" stroke-width="1.5"/>' + bars + '</svg>';
+}
+function vInsights(){
+  var seg = {};
+  ACCOUNTS.forEach(function(a){ seg[a.trade]=(seg[a.trade]||0)+a.mrr; });
+  var segRows = Object.keys(seg).sort(function(x,y){return seg[y]-seg[x];}).slice(0,6).map(function(t){
+    var pct=Math.round(seg[t]/TOTAL_MRR*100);
+    return '<div class="rowline"><span class="grow"><span class="title">'+esc(t)+'</span><span class="bar" style="display:block;margin-top:7px;max-width:340px"><i style="width:'+pct+'%"></i></span></span>'
+      +'<span class="end"><b class="num">'+money(seg[t])+'</b><span class="meta" style="display:block">'+pct+'% of key-book MRR</span></span></div>';
+  }).join("");
+  return head("Company","Insights & reporting","The reporting layer leadership reads, built from the same records as the briefing. January is month-to-date in this fictional dataset.")
+    + '<div class="grid g-kpi">'
+    + kpi("Key-book MRR", money(TOTAL_MRR), ACCOUNTS.length+" accounts · "+money(AT_RISK_MRR)+" at risk")
+    + kpi("Net revenue retention", "108%", "trailing 12 months, fictional")
+    + kpi("CSAT", SUPPORT.csat, "median first response "+SUPPORT.medianFirst)
+    + kpi("Automation savings", FLEET_HOURS+" hrs/mo", FLEET.length+" live automations")
+    + '</div>'
+    + '<div class="grid g-2 mt"><section class="card"><div class="card-head"><h2>Company MRR trend</h2><span class="sub">$ thousands · Jan is month-to-date</span></div>'
+    + barChart(TREND,"mrr","#0e7c86",function(v){return "$"+v+"k";}) + '</section>'
+    + '<section class="card"><div class="card-head"><h2>Support tickets by month</h2><span class="sub">Volume rises with the customer base; CSAT holds</span></div>'
+    + barChart(TREND,"tickets","#4a7fbc",function(v){return v;}) + '</section></div>'
+    + '<div class="grid g-main mt"><section class="card"><div class="card-head"><h2>Key-book MRR by trade</h2><span class="sub">Top 6 of '+Object.keys(seg).length+' trades</span></div>'+segRows+'</section>'
+    + '<section class="card"><div class="card-head"><h2>Health mix</h2></div>'
+    + [["Healthy",HEALTHY,"green"],["Watch",WATCH,"amber"],["At risk",AT_RISK,"red"]].map(function(r){
+        var pct=Math.round(r[1].length/ACCOUNTS.length*100);
+        return '<div class="rowline"><span class="grow"><span class="title">'+r[0]+'</span><span class="bar '+r[2]+'" style="display:block;margin-top:7px;max-width:300px"><i style="width:'+pct+'%"></i></span></span>'
+        +'<span class="end"><b class="num">'+r[1].length+' accounts</b><span class="meta" style="display:block">'+money(sum(r[1],function(a){return a.mrr;}))+' MRR</span></span></div>'; }).join("")
+    + '<p class="small mut" style="margin:12px 0 0">Churn reporting still uses December\'s reason categories until the taxonomy decision lands. That caveat travels with every export.</p>'
+    + '</section></div>';
+}
+function vSystem(){
+  var watch = FLEET.filter(function(f){return f.status==="Watch";});
+  var rows = FLEET.map(function(f){
+    return '<tr><td data-l="Automation"><b>'+esc(f.name)+'</b><div class="small mut">'+esc(f.note)+'</div></td>'
+      + '<td data-l="Owner">'+personChip(f.owner)+'</td>'
+      + '<td data-l="Runs/wk" class="num">'+f.runs+'</td>'
+      + '<td data-l="Success" class="num">'+f.success+'%</td>'
+      + '<td data-l="Saves" class="num">'+f.hours+' hrs/mo</td>'
+      + '<td data-l="Last run" class="num">'+esc(f.last)+'</td>'
+      + '<td data-l="Status">'+statusPill(f.status==="Healthy"?"Healthy":"Watch")+'</td></tr>';
+  }).join("");
+  return head("Company","System intelligence","The automation fleet at a glance: what runs, how reliably, what it saves, and where a human still approves the output.")
+    + '<div class="grid g-kpi">'
+    + kpi("Live automations", FLEET.length, watch.length+" on Watch")
+    + kpi("Hours saved", FLEET_HOURS+" hrs/mo", "fictional estimate, reviewed monthly")
+    + kpi("Runs this week", sum(FLEET,function(f){return f.runs;}).toLocaleString(), "across the fleet")
+    + kpi("Customer messages auto-sent", "0", "draft-and-approve by design")
+    + '</div>'
+    + (watch.length?'<div class="callout amber mt"><h3>Needs attention</h3><p>'+watch.map(function(f){return "<b>"+esc(f.name)+"</b> ("+f.success+"% success)";}).join(" · ")
+      +'. Both dipped after Dispatch Board 2.4 beta wording changed. Owners are retraining against the final release text.</p></div>':"")
+    + '<section class="card flush mt"><div class="card-head" style="padding:18px 18px 0"><h2>Fleet</h2><span class="sub">Every automation names an owner and a human checkpoint</span></div>'
+    + '<table class="resp"><thead><tr><th>Automation</th><th>Owner</th><th>Runs/wk</th><th>Success</th><th>Saves</th><th>Last run</th><th>Status</th></tr></thead><tbody>'+rows+'</tbody></table></section>'
+    + '<div class="grid g-2 mt"><section class="card"><div class="card-head"><h2>How ideas become fleet</h2></div>'
+    + '<p class="mut" style="margin:0">Automation Ideas intake → weekly triage with Maya and Ben → scoped with a stated human checkpoint → built behind a flag → two weeks on Watch before it counts as Healthy. The pipeline currently holds '+IDEA_HOURS+' hrs/mo of potential savings.</p>'
+    + '<p style="margin:12px 0 0"><button type="button" class="btn small" data-go="ideas">Open Automation ideas</button></p></section>'
+    + '<section class="card"><div class="card-head"><h2>Reliability notes</h2></div>'
+    + '<div class="rowline"><span class="grow"><span class="title">Nightly health recompute</span><span class="meta" style="display:block">99.8% success; failures page Ben, never silently skip a day</span></span>'+statusPill("Healthy")+'</div>'
+    + '<div class="rowline"><span class="grow"><span class="title">Macro suggester</span><span class="meta" style="display:block">Accuracy review Friday with Priya after 2.4 ships</span></span>'+statusPill("Watch")+'</div>'
+    + '<div class="rowline"><span class="grow"><span class="title">Reason tagger (beta)</span><span class="meta" style="display:block">Blocked on taxonomy; suggestions only, humans confirm</span></span>'+statusPill("Watch")+'</div>'
+    + '</section></div>';
+}
+function vLeadership(){
+  return head("Company · Leadership","Leadership view","The executive summary Rosa Alvarez reads each week. Every figure reconciles to the briefing and department views because they share one dataset.")
+    + '<div class="grid g-kpi">'
+    + kpi("Key-book MRR", money(TOTAL_MRR), "company MRR $24.6k MTD (fictional)")
+    + kpi("At-risk MRR", money(AT_RISK_MRR), AT_RISK.length+" accounts, renewals Feb 9–18")
+    + kpi("CSAT / first response", SUPPORT.csat, SUPPORT.medianFirst+" median")
+    + kpi("Automation savings", FLEET_HOURS+" hrs/mo", IDEA_HOURS+" hrs/mo more in pipeline")
+    + '</div>'
+    + '<div class="grid g-main mt"><section class="card"><div class="card-head"><h2>Decisions needed</h2></div>'
+    + '<div class="rowline"><span class="grow"><span class="title">Cancellation taxonomy: ship this sprint?</span><span class="meta" style="display:block">Blocks churn reporting and the reason-tagger beta. Owner: Maya, today.</span></span>'+statusPill("High")+'</div>'
+    + '<div class="rowline"><span class="grow"><span class="title">Weekend support coverage pilot</span><span class="meta" style="display:block">Priya above 85% capacity in release week. Decision by Jan 19.</span></span>'+statusPill("Medium")+'</div>'
+    + '<div class="rowline"><span class="grow"><span class="title">Pricing-page claims</span><span class="meta" style="display:block">Legal review gates the February campaign page.</span></span>'+statusPill("Medium")+'</div>'
+    + '<div class="card-head" style="margin-top:16px"><h2>Top risks</h2></div>'
+    + AT_RISK.map(accountRow).join("") + '</section>'
+    + '<section class="card"><div class="card-head"><h2>Department scorecard</h2></div>'
+    + [["CX Operations","Taxonomy decision pending; fleet healthy", "Watch"],
+       ["Customer Support",SUPPORT.open+" open · "+SUPPORT.csat+" CSAT","Healthy"],
+       ["Key Accounts",AT_RISK.length+" at risk of "+ACCOUNTS.length+" accounts","Watch"],
+       ["Billing Operations","Metro recovery; Apex seat audit","Watch"],
+       ["Growth","SolarNest stalled; campaign blocked","Watch"]].map(function(r){
+        return '<div class="rowline"><span class="grow"><span class="title">'+r[0]+'</span><span class="meta" style="display:block">'+esc(r[1])+'</span></span>'+statusPill(r[2])+'</div>'; }).join("")
+    + '<div class="card-head" style="margin-top:16px"><h2>This week</h2></div>'
+    + RELEASES.filter(function(r){return r.date>="2027-01-12"&&r.date<="2027-01-16";}).map(releaseRow).join("")
+    + '</section></div>'
+    + '<section class="card mt"><div class="card-head"><h2>Company MRR trend</h2><span class="sub">$ thousands · fictional</span></div>'
+    + barChart(TREND,"mrr","#0e7c86",function(v){return "$"+v+"k";}) + '</section>';
+}
+function vAbout(){
+  var layers = [
+    ["sun","#0a5f67","#e2f2f3","Daily briefing as the front door","The day starts with one page: priorities, blockers, at-risk accounts, and what ships. Nobody hunts through five tools to learn what matters today."],
+    ["user","#2f62a8","#e6eef8","Personal and team layers","My Workspace and My Team are the same records filtered to one person or one team: tasks, mentions, workload, capacity. No private copies to drift."],
+    ["layers","#6a4fa3","#efeaf8","Department workspaces","CX Operations, Support, Key Accounts, Billing, and Growth each get a home with their own metrics, plus personal workspaces for account managers, onboarding specialists, and web staff."],
+    ["heart","#bc3a34","#fbe9e7","Shared operations instead of siloed trackers","Cancellations, Account Health, Trust & Safety, the Release Calendar, and documentation belong to everyone, so a failed payment, a usage drop, and a support spike read as one story."],
+    ["bulb","#b97a0f","#fbf0da","Automation intake feeding system intelligence","Ideas are suggested, voted on, and triaged in the open. What ships joins a monitored fleet where every automation names an owner, a success rate, and a human checkpoint."],
+    ["crown","#94355e","#fbe9e7","A company layer that reconciles","Projects, Insights, and Leadership read from the same records as the briefing. When leadership sees at-risk MRR, it is the same three accounts Elena is working."]
+  ];
+  return head("About this build","About this build","A portfolio demo of a multi-department operations workspace pattern: one workspace, layered views, shared operations, and an automation pipeline with human approval built in.")
+    + '<div class="callout amber"><h3>Everything here is fictional</h3><p>Crewline, its 14 employees, its 16 key accounts, and every metric, date, and dollar figure were invented for this demo. Nothing shown is a real company\'s data or results, and no figure should be quoted as a real outcome.</p></div>'
+    + '<section class="card mt"><div class="card-head"><h2>The pattern</h2></div>'
+    + layers.map(function(l){ return '<div class="layer"><span class="l-ic" style="background:'+l[2]+';color:'+l[1]+'">'+icon(l[0])+'</span><div><h3>'+esc(l[3])+'</h3><p>'+esc(l[4])+'</p></div></div>'; }).join("")
+    + '</section>'
+    + '<div class="grid g-2 mt"><section class="card"><div class="card-head"><h2>Design principles</h2></div>'
+    + '<div class="rowline"><span class="grow"><span class="title">One record, many views</span><span class="meta" style="display:block">An account stored once appears in the briefing, health, cancellations, and leadership without re-entry.</span></span></div>'
+    + '<div class="rowline"><span class="grow"><span class="title">Draft, don\'t send</span><span class="meta" style="display:block">Automations prepare and flag; people approve anything customers or executives see.</span></span></div>'
+    + '<div class="rowline"><span class="grow"><span class="title">Caveats travel with numbers</span><span class="meta" style="display:block">Stale categories and month-to-date figures are labeled where they appear, not footnoted away.</span></span></div>'
+    + '</section><section class="card"><div class="card-head"><h2>Try it</h2></div>'
+    + '<p class="mut" style="margin:0 0 12px">Check off a briefing priority, search the key-account book, open an account, vote on an automation idea, advance one through the pipeline, and page the release calendar to February. State lives in this tab only; reloading resets the demo.</p>'
+    + '<p style="margin:0;display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn primary" data-go="briefing">Start at the briefing</button><button type="button" class="btn" data-go="ideas">Automation ideas</button></p>'
+    + '</section></div>'
+    + '<p class="foot-note">Crewline Operations Workspace · portfolio demo · fictional company, people, customers, and figures throughout.</p>';
+}
+</script>
+<script>
+"use strict";
+/* ---------- router & interactions ---------- */
+var VIEWS = {
+  briefing:vBriefing, my:vMy, team:vTeam,
+  cx:vCX, cxops:vCXOps, support:vSupport, keyaccounts:vKeyAccounts, billing:vBilling,
+  growth:vGrowth, solutions:vSolutions, onboarding:vOnboarding, web:vWeb,
+  cancellations:vCancellations, health:vHealth, trust:vTrust, releases:vReleases, docs:vDocs,
+  projects:vProjects, ideas:vIdeas, insights:vInsights, system:vSystem, leadership:vLeadership,
+  about:vAbout
+};
+function render(view){
+  currentView = view;
+  var fn = VIEWS[view];
+  if(!fn && view.indexOf("person-")===0){
+    var id = view.slice(7);
+    fn = function(){ return vPerson(id); };
+  }
+  if(!fn){ view="briefing"; currentView=view; fn=vBriefing; }
+  document.getElementById("view").innerHTML = fn();
+  document.getElementById("crumb").innerHTML = esc(viewTitle(view)) + ' <span>· Crewline (fictional)</span>';
+  renderNav();
+  bindView();
+  window.scrollTo(0,0);
+  closeSidebar();
+}
+function bindView(){
+  ["ka","ah"].forEach(function(prefix){
+    var q=document.getElementById(prefix+"Q");
+    if(!q) return;
+    ["Q","Status","Sort"].forEach(function(s){
+      document.getElementById(prefix+s).addEventListener("input",function(){ filterAccounts(prefix); });
+      document.getElementById(prefix+s).addEventListener("change",function(){ filterAccounts(prefix); });
+    });
+    filterAccounts(prefix);
+  });
+  var prQ=document.getElementById("prQ");
+  if(prQ){
+    ["prQ","prDept","prStatus"].forEach(function(id){
+      document.getElementById(id).addEventListener("input",filterProjects);
+      document.getElementById(id).addEventListener("change",filterProjects);
+    });
+    filterProjects();
+  }
+  var docQ=document.getElementById("docQ");
+  if(docQ){
+    docQ.addEventListener("input",function(){
+      var q=docQ.value.toLowerCase();
+      document.getElementById("docList").innerHTML = docListHtml(DOCS.filter(function(d){
+        return (d.title+" "+d.dept+" "+person(d.owner).name).toLowerCase().indexOf(q)>-1;
+      }));
+    });
+  }
+}
+function openAccount(id){
+  var a = account(id), p = person(a.owner);
+  var canc = CANCELLATIONS.filter(function(c){return c.acct===id;})[0];
+  var drawer = document.getElementById("drawer");
+  drawer.innerHTML = '<button type="button" class="x" id="drawerX" aria-label="Close account detail">'+icon("x")+'</button>'
+    + '<p class="eyebrow">Key account · fictional</p>'
+    + '<h2 style="font-size:22px;padding-right:44px">'+esc(a.name)+'</h2>'
+    + '<p class="mut" style="margin:5px 0 0">'+esc(a.trade)+' · '+a.seats+' seats · renews '+a.renewal+'</p>'
+    + '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:13px">'+statusPill(acctStatus(a))
+    + '<span class="pill grey plain">'+money(a.mrr)+' MRR</span><span class="pill grey plain">'+a.tickets+' tickets / 30d</span></div>'
+    + '<dl class="kv">'
+    + '<dt>Health score</dt><dd>'+healthBar(a)+'</dd>'
+    + '<dt>Owner</dt><dd>'+personChip(a.owner)+' <span class="mut">('+esc(p.role)+')</span></dd>'
+    + '<dt>Last touch</dt><dd>'+a.lastTouch+'</dd>'
+    + '<dt>Renewal</dt><dd>'+a.renewal+' · '+money(a.mrr)+' MRR · '+money(a.mrr*12)+' ARR</dd>'
+    + '</dl>'
+    + '<h3>Signal</h3><p class="mut" style="margin:5px 0 16px">'+esc(a.signal)+'</p>'
+    + '<h3>Next step</h3><p class="mut" style="margin:5px 0 16px">'+esc(a.next)+'</p>'
+    + (canc ? '<div class="callout amber"><h3>In the cancellation save pipeline</h3><p><b>'+esc(canc.stage)+'.</b> Reason: '+esc(canc.reason)+'.<br>Save play: '+esc(canc.save)+'</p></div>' : '')
+    + '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:18px">'
+    + '<button type="button" class="btn" data-go="health">Account Health</button>'
+    + '<button type="button" class="btn" data-go="person-'+a.owner+'">'+esc(p.name.split(" ")[0])+'\'s workspace</button>'
+    + (canc?'<button type="button" class="btn" data-go="cancellations">Cancellations</button>':'')
+    + '</div>'
+    + '<p class="small mut" style="margin-top:18px">Demo record. In the real pattern this panel is a view of the single account record every department shares.</p>';
+  drawer.classList.add("open");
+  drawer.setAttribute("aria-hidden","false");
+  document.getElementById("drawerScrim").classList.add("open");
+  document.getElementById("drawerX").addEventListener("click",closeDrawer);
+  document.getElementById("drawerX").focus();
+}
+function closeDrawer(){
+  var d=document.getElementById("drawer");
+  d.classList.remove("open"); d.setAttribute("aria-hidden","true");
+  document.getElementById("drawerScrim").classList.remove("open");
+}
+function closeSidebar(){
+  document.getElementById("sidebar").classList.remove("open");
+  document.getElementById("scrim").classList.remove("open");
+}
+document.addEventListener("click",function(e){
+  var chev = e.target.closest("[data-chev]");
+  if(chev){
+    var group = chev.closest(".nav-group");
+    group.classList.toggle("open");
+    chev.setAttribute("aria-expanded", group.classList.contains("open"));
+    return;
+  }
+  var acct = e.target.closest("[data-account]");
+  if(acct){ openAccount(acct.getAttribute("data-account")); return; }
+  var go = e.target.closest("[data-go]");
+  if(go){ closeDrawer(); render(go.getAttribute("data-go")); return; }
+  var vote = e.target.closest("[data-vote]");
+  if(vote){
+    var idea = IDEAS.filter(function(i){return i.id===vote.getAttribute("data-vote");})[0];
+    if(idea && !voted[idea.id]){ idea.votes++; voted[idea.id]=true; refreshIdeas(); }
+    return;
+  }
+  var adv = e.target.closest("[data-advance]");
+  if(adv){
+    var stages=["Intake","Triage","Scoped","Building","Live"];
+    var it = IDEAS.filter(function(i){return i.id===adv.getAttribute("data-advance");})[0];
+    if(it && it.status!=="Live"){
+      it.status = stages[stages.indexOf(it.status)+1];
+      IDEA_HOURS = sum(IDEAS.filter(function(i){return i.status!=="Live";}),function(i){return i.hours;});
+      refreshIdeas(); renderNav();
+    }
+    return;
+  }
+  var cal = e.target.closest("[data-cal]");
+  if(cal){
+    var dir = parseInt(cal.getAttribute("data-cal"),10);
+    if(dir===0){ calMonth={y:2027,m:0}; }
+    else{
+      calMonth.m += dir;
+      if(calMonth.m<0){ calMonth.m=11; calMonth.y--; }
+      if(calMonth.m>11){ calMonth.m=0; calMonth.y++; }
+    }
+    render("releases");
+    return;
+  }
+});
+function refreshIdeas(){
+  var list=document.getElementById("ideaList");
+  if(list) list.innerHTML = IDEAS.slice().sort(function(x,y){return y.votes-x.votes;}).map(ideaRow).join("");
+  var k=document.getElementById("ideaKpis");
+  if(k) k.innerHTML = ideaKpis();
+}
+document.addEventListener("change",function(e){
+  var cb = e.target.closest("[data-priority]");
+  if(!cb) return;
+  var p = PRIORITIES.filter(function(x){return x.id===cb.getAttribute("data-priority");})[0];
+  if(!p) return;
+  p.done = cb.checked;
+  cb.closest(".check-item").classList.toggle("done", p.done);
+  var open = PRIORITIES.filter(function(x){return !x.done;}).length;
+  var k=document.getElementById("kpiOpen"); if(k) k.textContent=open;
+  var d=document.getElementById("kpiDone"); if(d) d.textContent=(PRIORITIES.length-open)+" of "+PRIORITIES.length+" checked off";
+  var pill=document.getElementById("priPill"); if(pill) pill.textContent=open+" open";
+  renderNav();
+});
+document.getElementById("menuBtn").addEventListener("click",function(){
+  document.getElementById("sidebar").classList.add("open");
+  document.getElementById("scrim").classList.add("open");
+});
+document.getElementById("scrim").addEventListener("click",closeSidebar);
+document.getElementById("drawerScrim").addEventListener("click",closeDrawer);
+document.addEventListener("keydown",function(e){
+  if(e.key==="Escape"){ closeDrawer(); closeSidebar(); }
+});
+render("briefing");
+</script>
+</body>
+</html>
